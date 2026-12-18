@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Story from '../components/Story.astro';
+import { doc, sections } from '../lib/content';
+const intro = doc('design')!;
+const blocks = sections('design');
+---
+<Base title="Design">
+  <div class="wrap design-page">
+    <div class="page-head">
+      <h1>{intro.meta.heading ?? 'Tinkering and Graphic Design'}</h1>
+      <div class="prose lead" set:html={intro.html} />
+    </div>
+    {blocks.map((s, i) => <Story title={s.title} html={s.html} photos={s.photos} flip={i % 2 === 1} url={s.url} urlLabel={s.urlLabel} />)}
+  </div>
+</Base>
+
+<style>
+  .design-page :global(.story-photos img) { height: auto; } /* keep each photo's original shape (no stretching or cropping) */
+</style>

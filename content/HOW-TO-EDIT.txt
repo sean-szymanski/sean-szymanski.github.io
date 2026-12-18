@@ -1,0 +1,63 @@
+HOW TO EDIT YOUR SITE
+=====================
+Everything you edit lives in this "content" folder. Each website page has its own
+folder. Open the .txt files in Notepad or VS Code, drop photos into the same folder,
+and save. You never need to touch anything outside this folder for everyday edits.
+
+THE .txt FORMAT
+  "Key: value" lines first, then ONE blank line, then your text.
+  Blank line between paragraphs.  "#### Heading" makes a small heading.
+
+    Name: My Robot
+    Summary: Short blurb for the card.
+
+    The full description starts here.
+
+    A second paragraph.
+
+FOLDER MAP (page -> folder)
+  Landing page        home/         text.txt (Name, Tagline, bio); hero.jpg = background photo
+  Portfolio           portfolio/    professional/ and other/ -> one folder per project
+  Detailed portfolio  portfolio/    text.txt = intro text; portfolio.pdf = download
+  Resume              resume/       resume.png (full-page image); resume.pdf (download)
+  Passions            passions/     text.txt; adventure.jpg, photography.jpg, design.jpg
+  Adventure           adventure/    one folder per block of text + photos
+  Photography         photography/  one folder per gallery
+  Design              design/       text.txt = intro; one folder per project
+  About               about/        text.txt; photo.jpg
+  Contact             contact/      text.txt (Name, Phone, Email)
+
+ORDER
+  Folders show in name order, so start folder names with numbers: 01-, 02-, 03-.
+  To reorder, rename the numbers. The number is not shown on the website.
+  Photos inside a folder show in filename order.
+
+ADD A PROJECT
+  1. Copy _templates/new-project into portfolio/professional/ (or portfolio/other/).
+  2. Rename the copy, e.g. 07-my-robot
+  3. Edit project.txt. Put 1-4 photos (or one .mp4 video) in the folder.
+     The photo named cover.jpg (or else the first photo) is the card picture.
+
+ADD A PHOTO TO A GALLERY
+  Drop the photo in the gallery folder (e.g. photography/01-mountains/). It appears at
+  the end. To give it a title and caption, add a line to that folder's photos.txt:
+      sunset-ridge.jpg | Sunset on the ridge | Taken near Rampart Lakes
+  Photos listed in photos.txt show first, in that order. Use full-size originals; the
+  site makes the small versions itself.
+  Same photo in two galleries: list it in the second gallery's photos.txt with a path:
+      ../01-mountains/sunset-ridge.jpg | Title | Caption
+
+ADD A GALLERY
+  Copy _templates/new-gallery into photography/, rename it (04-europe), edit
+  photos.txt, add photos. The web address becomes /photography/europe.
+
+ADD A BLOCK TO ADVENTURE OR DESIGN
+  Copy _templates/new-section into adventure/ or design/, rename it, edit section.txt,
+  add photos. "Layout: grid" shows the photos as a mosaic under the text.
+  Optional "Link:" and "Link label:" lines add a button.
+
+REPLACING PLACEHOLDERS
+  The pictures now are generated placeholders. Replace a file by dropping yours in the
+  same folder (same name, or delete the old one first).
+
+If a new file doesn't show up in the preview, stop it (Ctrl+C) and run npm run dev again.

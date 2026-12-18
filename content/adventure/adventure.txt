@@ -1,0 +1,63 @@
+# ALL ADVENTURE PAGE TEXT. Sections show on the page in the order they're listed here.
+#
+# Each section starts with a line:   === Section 1: skiing
+#   The word after the colon = the section's photo folder name, without its number
+#   ("skiing" = the folder 04-skiing). Capitals don't matter. The section number is just
+#   a label for you; it doesn't change the order.
+# Then optional "Key: value" lines, one blank line, then the text (blank line between paragraphs).
+#   Title: heading shown above the text (leave out for no heading)
+#   Layout: grid   -> photos in a grid under the text (otherwise photos sit beside the text)
+# Photos come from the folder and show in file-name order.
+# New section: make a photo folder, then copy a block below and change its === line.
+# Lines starting with # up here are notes; they're ignored.
+
+
+=== Section 1: intro
+Layout: grid
+
+Since I was a little kid, I've always loved adventure, but in the last few years, adventuring has become a big part of my life. For me, adventure is about striking into the unknown, pushing my physical and mental limits. It's about having new experiences, becoming closer to new friends and old and connecting with a part of the world that we so often ignore. So far on my adventures I've climbed Mt. Rainier, the tallest peak in Washington, hiked countless trails in the Pacific Northwest, swam in glacial lakes, bouldered in dark caves, and watched the sun set over the Cascade Mountains. Adventuring is a lifelong passion, and I can't wait to keep going further.
+
+My adventures now include hiking, biking, climbing, canyoning, and skiing. Exploring new and unique places or pushing your limits is part of what makes adventuring so much fun. Best of all is the time that you get to spend with family and friends while doing so.
+
+
+=== Section 2: mountain-biking
+Title: Mountain Biking
+
+[Placeholder] Mountain biking is one of my favorite ways to get outside. I love the rush of flowing down singletrack, the challenge of grinding up a long climb, and how every trail feels a little different each time I ride it.
+
+
+=== Section 3: climbing
+Title: Climbing
+
+[Placeholder] Climbing pushes me both physically and mentally. Whether I am bouldering, working a route at the crag, or roped up on an alpine objective, I love solving the puzzle of each move and the trust it builds with my climbing partners.
+
+
+=== Section 4: rainier
+Title: Mountaineering
+
+After the summer of my senior year of high school, I climbed Mt. Rainier, the highest mountain in Washington and the 5th highest in the country. Since then, I've continued to develop mountaineering and climbing skills to pursue bigger goals.
+
+
+=== Section 5: skiing
+Title: Skiing
+
+Skiing has been one of my biggest passions since I was a little kid. Some of my happiest times have been spending time with my family on a ski slope, and some of my proudest have been landing a new trick. Skiing allows you to push yourself further than you ever thought possible, which is why I have fallen in love with it.
+
+
+=== Section 6: canyoning
+Title: Canyoning
+
+[Placeholder] Canyoning combines everything I love about adventure: rappelling down waterfalls, jumping into deep pools, swimming through narrow slots, and navigating terrain that few people ever see. It takes rope skills, teamwork, and careful planning, and the reward is some of the most beautiful and hidden places on earth.
+
+[Placeholder] I have also been part of first descents of previously unexplored canyons. Going into a canyon where no one has been before means there is no beta, no known anchors, and no guarantee of a way out, so every rappel and every decision matters. Being among the first people to see these places is one of the most rewarding experiences I have had.
+
+
+=== Section 7: fun
+While being adventurous is exciting, one of the best parts about it is getting to let go and just have fun. I enjoy being goofy and messing around with my friends. Sometimes it's fun to just slip and fall down.
+
+
+=== Section 8: more
+Title: More adventures
+Layout: grid
+
+These are some pictures from some of my other adventures. I'm extremely thankful for all the time I've been able to spend exploring the outdoors with friends and family.

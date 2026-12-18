@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+// A block of text with optional photos and videos (.mp4, .mov). Used by the Adventure and Design pages.
+// gallery = true: 2+ photos show as a slideshow (arrows, dots, swipe) instead of all at once.
+const { title, html = '', photos = [], layout = 'side', flip = false, url, urlLabel = 'Learn more', gallery = false, rows = 0 } = Astro.props;
+// rows = 5: photos as even tiles, 5 per row, all the same shape (edges trimmed to fit).
+import { link } from '../lib/url';
+const solo = photos.length === 0;
+const external = url && /^https?:/.test(url);
+const grid = layout === 'grid' && !solo;
+const slideshow = gallery && photos.length > 1;
+const perRow = slideshow ? 0 : Number(rows) || 0;
+---
+<section class:list={['story', { flip, solo, grid }]}>
+  <div class="story-text prose">
+    {title && <h2>{title}</h2>}
+    <Fragment set:html={html} />
+    {url && <p><a class="btn ghost" href={external ? url : link(url)} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>{urlLabel}</a></p>}
+  </div>
+  {perRow > 0 && !solo && (
+    <div class="story-photos tiles" style={`grid-template-columns: repeat(${perRow}, 1fr)`}>
+      {photos.map((p: any) => p.kind === 'video'
+        ? <video src={p.url} controls playsinline preload="metadata" />
+        : <Image src={p.data} alt={title ?? ''} widths={[300, 600]} sizes="(min-width: 820px) 20vw, 50vw" />
+      )}
+    </div>
+  )}
+  {perRow === 0 && !solo && (
+    <div class:list={['story-photos', slideshow ? 'slides' : grid ? 'mosaic' : `n${Math.min(photos.length, 4)}`]}>
+      {photos.map((p: any, i: number) => p.kind === 'video'
+        ? <video src={p.url} controls playsinline preload="metadata" hidden={slideshow && i > 0} />
+        : <Image src={p.data} alt={title ?? ''} widths={[400, 800, 1400]} sizes={slideshow ? '(min-width: 820px) 50vw, 100vw' : grid ? '(min-width: 820px) 25vw, 50vw' : '(min-width: 820px) 45vw, 100vw'} hidden={slideshow && i > 0} />
+      )}
+      {slideshow && (
+        <Fragment>
+          <button class="s-prev" type="button" aria-label="Previous photo">&#8249;</button>
+          <button class="s-next" type="button" aria-label="Next photo">&#8250;</button>
+          <div class="s-dots">
+            {photos.map((_: any, i: number) => <button type="button" aria-label={`Photo ${i + 1}`} aria-current={i === 0 ? 'true' : undefined} />)}
+          </div>
+        </Fragment>
+      )}
+    </div>
+  )}
+</section>
+
+<style is:global>
+  .story-photos.tiles { display: grid; gap: .75rem; } /* gap = space between tiles */
+  .story-photos.tiles > img, .story-photos.tiles > video { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; } /* aspect-ratio = tile shape (width / height); cover = fill the tile, trimming edges */
+  @media (max-width: 820px) { .story-photos.tiles { grid-template-columns: repeat(2, 1fr) !important; } } /* phones: 2 per row */
+  .story-photos.slides { position: relative; aspect-ratio: 4 / 3; max-height: 70vh; } /* aspect-ratio = slideshow frame shape (width / height); max-height = tallest it gets (70vh = 70% of screen height) */
+  .story.grid .story-photos.slides { width: 100%; max-width: 50rem; margin: 0 auto; } /* full-width sections: max-width = widest the slideshow gets */
+  .story-photos.slides > img, .story-photos.slides > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; } /* contain = whole photo shows, no cropping */
+  .story-photos.slides > [hidden] { display: none !important; }
+  .s-prev, .s-next { position: absolute; top: 50%; transform: translateY(-50%); width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .s-prev { left: .5rem; } .s-next { right: .5rem; }
+  .s-prev:hover, .s-next:hover { background: rgba(0, 0, 0, .7); }
+  .s-dots { position: absolute; left: 0; right: 0; bottom: .6rem; display: flex; justify-content: center; gap: .4rem; }
+  .s-dots button { width: .55rem; height: .55rem; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .55); cursor: pointer; box-shadow: 0 0 2px rgba(0, 0, 0, .6); }
+  .s-dots button[aria-current="true"] { background: #fff; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.story-photos.slides').forEach((box) => {
+    if (box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const slides = [...box.querySelectorAll<HTMLElement>(':scope > img, :scope > video')];
+    const dots = [...box.querySelectorAll<HTMLElement>('.s-dots button')];
+    let cur = 0;
+    const show = (n: number) => {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => { s.hidden = i !== cur; if (i !== cur && s instanceof HTMLVideoElement) s.pause(); });
+      dots.forEach((d, i) => (i === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    box.querySelector('.s-prev')?.addEventListener('click', () => show(cur - 1));
+    box.querySelector('.s-next')?.addEventListener('click', () => show(cur + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => show(i)));
+    let x0 = 0;
+    box.addEventListener('touchstart', (e) => { x0 = e.changedTouches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); });
+  });
+</script>

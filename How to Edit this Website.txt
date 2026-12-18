@@ -1,0 +1,130 @@
+HOW TO EDIT THIS WEBSITE
+========================
+
+SEE YOUR CHANGES
+  1. In VS Code: Terminal > New Terminal, type:  npm run dev
+  2. Open http://localhost:4321 in your browser. Refresh after each change.
+  3. Ctrl+C in the terminal stops it. If a NEW file or folder doesn't show up,
+     stop it and run npm run dev again.
+
+
+WHERE THINGS LIVE
+  All text and photos are in the "content" folder, one folder per page:
+    home/          Landing page: text.txt (Name, Tagline, bio). First photo = background.
+    about/         text.txt + photo
+    contact/       text.txt (Name, Position, Location, Phone, Email)
+    resume/        resume.jpg (shown on page) + resume.pdf (download)
+    passions/      text.txt + adventure.jpg, photography.jpg, design.jpg
+    portfolio/     Portfolio + Detailed Portfolio pages (see below)
+    adventure/     adventure.txt (ALL the text, one "=== Section 1: skiing" block per
+                   section, in page order) + one photo folder per section
+    design/        text.txt intro + one numbered folder per block
+    photography/   text.txt (blurb) + all gallery photos
+    _templates/    starter folders to copy
+  Layout code (colors, sizes, spacing) is in src/ - normally ask Claude.
+
+
+THE .txt FORMAT
+  "Key: value" lines at the top, then ONE blank line, then the text.
+  Blank line between paragraphs. "#### Heading" makes a small heading.
+
+      Name: My Robot
+      Show: yes
+
+      The description starts here.
+
+
+ORDER
+  Numbers at the start of folder and file names set the order (01-, 02-, 0010 ...).
+  The number is never shown on the site. Leave gaps (0010, 0020) so you can slot
+  things in later. Things without a number come after numbered ones.
+
+
+PHOTOGRAPHY PAGE
+  Put photos directly in content/photography/.
+  File name = order + caption:  "0010 Sunset on the ridge.jpg" shows the caption
+  "Sunset on the ridge". Lowest numbers fill the top of the page first.
+  The blurb under the heading is content/photography/text.txt.
+
+
+PORTFOLIO PROJECTS  (all text in content/portfolio/portfolio.txt)
+  Photos: each project has a folder in content/portfolio/professional/ or .../other/
+  Text: ALL projects are in one file, content/portfolio/portfolio.txt.
+  Each project there starts with a line naming its folder:
+      === other / 01-odysseus
+  The folder name must match exactly (capitals don't matter). If it doesn't,
+  the site stops with a message naming the bad line.
+  Projects show in the order they're listed in the file (move a block to reorder).
+  Key lines under the === line:
+      Name:     company / project name
+      Show:     yes or no   (no = hidden on Portfolio AND Detailed Portfolio)
+      Title:    company description (under the name)
+      Role:     your role (orange label)
+      Dates:    kept, but not shown
+      Summary:  card text on the Portfolio page
+      Link / Link label:  optional button
+      Card image: 50% | 30% | 120%   (see below)
+  Then one blank line and the description.
+  New project: copy content/_templates/new-project into professional/ or other/,
+  rename it (e.g. 06-my-robot), add photos, then copy a block in portfolio.txt
+  and change its === line to the new folder name.
+
+
+PORTFOLIO PAGE: CARD PICTURES  (in content/portfolio/portfolio.txt)
+  Card picture = the photo named "cover..." in the project folder, or else the
+  first loose photo in that folder (not the gallery folders).
+
+  Top line of portfolio.txt sets the shape of EVERY card picture (width / height):
+      Shape: 2 / 1.2        bigger 2nd number = taller pictures
+
+  Each project's "Card image:" line:  horizontal | vertical | zoom
+      Card image: 50% | 30% | 120%
+
+      horizontal  0% = left edge of photo, 50% = middle, 100% = right edge
+      vertical    0% = top,                50% = middle, 100% = bottom
+      zoom        100% = normal, 150% = closer. Below 100% acts as 100%.
+                  Zooms in toward the point set by horizontal/vertical.
+
+  Tip: aim first with horizontal/vertical, then zoom. No Card image line =
+  centered at 100%.
+
+
+DETAILED PORTFOLIO: PHOTO GALLERIES
+  Inside each project folder are gallery folders: "gallery 1", "gallery 2", ...
+  - Any folder whose name starts with "gallery" is a gallery. They show in name order.
+  - More galleries: copy a gallery folder (even "gallery - Copy" works).
+    Fewer: delete one. Empty gallery folders are ignored.
+  - 1 photo in a gallery = a plain photo. 2 or more = a slideshow with arrows,
+    dots and swipe. Videos (.mp4, .mov) work too.
+  - Photos inside a gallery show in file-name order.
+  - Click a photo to see it full screen (arrow keys move through that gallery).
+  - Photos loose in the project folder (not in a gallery) are the Portfolio card
+    picture. Once a project has a gallery with photos, loose photos are NOT shown
+    on Detailed Portfolio (copy one into a gallery if you want it there too).
+    A project with no galleries yet shows its loose photos instead.
+  - The galleries sit beside the text and fill its height, each between 240 px
+    and 1/4 of the screen height. Photos fill their frame, so edges may be trimmed;
+    the full-screen view always shows the whole photo.
+  - Photo cut off badly (e.g. a long skinny one)? Add (fit) to its file name,
+    e.g. "02 prototype (fit).jpg". It then shows whole; the gaps show the page background.
+  - Other sub-folders (e.g. "Archive") are ignored, handy for spare photos.
+
+
+DOWNLOAD FILES
+  Resume PDF:    content/resume/resume.pdf
+  Portfolio PDF: content/portfolio/portfolio.pdf
+  Visitors' downloads are renamed "Sean Szymanski Resume.pdf" /
+  "Sean Szymanski Portfolio.pdf" automatically.
+
+
+PHOTO TIPS
+  Use .jpg or .png (not .heic). Very large photos (5-8 MB) slow down building the
+  site; shrinking to ~3000 px on the long edge keeps quality and speeds it up.
+  The site makes the small web versions itself.
+
+
+OTHER NOTES
+  To Do.txt            your to-do list
+  Current Problems.txt known issues to fix later
+  CLAUDE.md            briefing notes for Claude (not shown on the site)
+  content/HOW-TO-EDIT.txt is the OLD guide and is partly out of date; use this one.

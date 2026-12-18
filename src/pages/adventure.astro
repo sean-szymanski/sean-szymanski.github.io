@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Story from '../components/Story.astro';
+import { sections } from '../lib/content';
+import { link } from '../lib/url';
+let sideCount = 0;
+const blocks = sections('adventure').map((s) => ({ ...s, flip: s.layout === 'side' && s.photos.length > 0 && sideCount++ % 2 === 1 }));
+---
+<Base title="Adventure">
+  <div class="wrap adventure-page">
+    <div class="page-head"><h1>Adventure</h1></div>
+    {blocks.map((s, i) => <Story title={s.title} html={s.html} photos={i === 0 ? [] : s.photos} layout={s.layout} flip={s.flip} gallery={s.layout !== 'grid'} />)}
+    <div class="btn-row" style="padding:1rem 0 4rem">
+      <a class="btn" href={link('/photography')}>View my photographs</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .adventure-page :global(.story-photos:not(.slides) img) { height: auto; } /* keep each photo's original shape (no stretching or cropping) */
+  .adventure-page .page-head { padding-bottom: 0; }   /* no extra space under "Adventure" (matches Extended Portfolio) */
+  .adventure-page :global(.story:first-of-type) { padding-top: 0; }   /* first text block starts right under the title */
+  .adventure-page :global(.story:first-of-type .story-text), .adventure-page :global(.story:first-of-type .story-text p), .adventure-page :global(.story:last-of-type .story-text p) { max-width: none; }   /* first and last text blocks run the full width of the page */
+  .adventure-page :global(.story) { padding: 1.5rem 0; }   /* space above and below each section (was 2.5rem) */
+  .adventure-page :global(.story-photos.slides) { max-height: 55vh; }   /* slideshows: same height cap */
+  :global(html body:has(.adventure-page)) { background: #2c2c2c; color: #fff; }   /* page background + text color */
+  .adventure-page { max-width: 1250px; }   /* how wide the page content gets (rest of the site is 1120px); bigger = wider text and photos */
+  .adventure-page :global(.story-photos.mosaic) { columns: 3 250px; }   /* bottom photo tiles: 3 = number of columns; 250px = narrowest a column gets before dropping to fewer */
+</style>

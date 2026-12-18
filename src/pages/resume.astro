@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { firstImage, fileUrl } from '../lib/content';
+import { link } from '../lib/url';
+const sheet = firstImage('resume', 'resume');
+const pdf = fileUrl('resume', 'resume.pdf');
+---
+<Base title="Resume">
+  <div class="wrap">
+    <div class="resume-sheet section">
+      {sheet && <Image src={sheet.data} alt="Resume of Sean Szymanski" widths={[800, 1200, 1700]} sizes="(min-width: 1120px) 1080px, 100vw" />}
+    </div>
+    <div class="btn-row center resume-buttons">
+      {pdf && <a class="btn" href={pdf} download="Sean Szymanski Resume.pdf">Download Resume</a>}
+      <a class="btn" href={link('/portfolio')}>View Portfolio</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* Buttons use the site-wide .btn style (same as Detailed Portfolio), set in src/styles/global.css */
+  .resume-buttons { margin: 1.5rem 0 5.5rem; gap: 20rem; }   /* gap = space between buttons */
+
+  /* Page background and resume image edge */
+  :global(html body:has(.resume-sheet)) { background: #2c2c2c; }
+  .resume-sheet { margin-top: 2rem; }   /* extra space above the resume image */
+  .resume-sheet :global(img) { border: .5pt solid #2c2c2c; border-radius: 10px; max-width: 1080px; height: auto; } /* max-width = how wide the resume can get */
+</style>

@@ -1,0 +1,181 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { doc, images } from '../../lib/content';
+
+const intro = doc('photography');
+
+// "0001 Sunset on the ridge.jpg" -> "Sunset on the ridge"
+const nameOf = (file: string) => file.replace(/\.[^.]+$/, '').replace(/^\d+[\s_-]*/, '').trim();
+
+const photos = await Promise.all(
+  images('photography').map(async (i) => {
+    const thumb = await getImage({ src: i.data, width: 700, format: 'webp' });
+    const small = await getImage({ src: i.data, width: 240, format: 'webp' });
+    const full = await getImage({ src: i.data, width: 2000, format: 'webp' });
+    return { title: nameOf(i.name), caption: '', thumb: thumb.src, tw: thumb.attributes.width, th: thumb.attributes.height, small: small.src, full: full.src };
+  })
+);
+const json = JSON.stringify(photos).replace(/</g, '\\u003c');
+---
+<Base title="Photography">
+  <div class="photo-page">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>Photography</h1>
+        {intro?.html && <div class="prose lead" set:html={intro.html} />}
+      </div>
+      <ul class="tiles">
+        {photos.map((p, i) => (
+          <li>
+            <button class="tile" type="button" data-i={i} aria-label={`Open photo ${i + 1}: ${p.title}`}>
+              <img src={p.thumb} width={p.tw} height={p.th} alt={p.title} loading="lazy" decoding="async" />
+              {p.title && <span class="cap">{p.title}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <dialog id="lb" class="lb" aria-label="Photo viewer">
+    <div class="lb-inner">
+      <div class="lb-top"><span class="lb-count"></span><button class="lb-close" type="button" aria-label="Close">&times;</button></div>
+      <div class="lb-stage">
+        <button class="lb-nav lb-prev" type="button" aria-label="Previous photo">&#10094;</button>
+        <img class="lb-img" alt="" />
+        <button class="lb-nav lb-next" type="button" aria-label="Next photo">&#10095;</button>
+      </div>
+      <div class="lb-info"><b class="lb-title"></b><span class="lb-cap"></span></div>
+      <div class="lb-pages" aria-label="Photo numbers"></div>
+      <div class="lb-strip" aria-label="Thumbnails"></div>
+    </div>
+  </dialog>
+  <script type="application/json" id="photo-data" is:inline set:html={json}></script>
+</Base>
+
+<style is:global>
+  html body:has(.photo-page) { background: #2c2c2c; color: #fff; }
+  .photo-page .lead { color: #c7d0d5; }
+  .photo-page a { color: #8ec5e6; }
+  .photo-page .tile { background: #2c2c2c; }
+  .photo-page .wrap { max-width: 1350px; }   /* how wide the page content gets (same as Adventure; rest of the site is 1120px) */
+  .tile .cap { inset: 0; display: flex; align-items: flex-end; padding: 1rem; background: rgba(0, 0, 0, .45); }
+
+  /* Hover caption text: change size, spacing and font here */
+  .photo-page .tile .cap {
+    align-items: center;          /* vertical: center */
+    justify-content: center;      /* horizontal: center */
+    text-align: center;
+    text-transform: uppercase;    /* ALL CAPS */
+    font-family: "Avenir Next", "Futura", "Century Gothic", "Segoe UI", sans-serif;
+    font-weight: 700;             /* bold */
+    font-size: 1rem;           /* text size (1rem = 16px) */
+    letter-spacing: 0.15em;       /* space between letters */
+  }
+
+  /* Tile layout (set by the script below): photos fill across the top first */
+  .photo-page .tiles.masonry { columns: auto; position: relative; }
+  .photo-page .tiles.masonry li { position: absolute; margin: 0; }
+</style>
+
+<script>
+  type P = { title: string; caption: string; small: string; full: string };
+  const data: P[] = JSON.parse(document.getElementById('photo-data')!.textContent || '[]');
+  const dlg = document.getElementById('lb') as HTMLDialogElement;
+  const q = (s: string) => dlg.querySelector(s) as HTMLElement;
+  const imgEl = q('.lb-img') as HTMLImageElement;
+  const stage = q('.lb-stage');
+  const pagesEl = q('.lb-pages');
+  const stripEl = q('.lb-strip');
+  let cur = 0;
+
+  data.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', `Photo ${i + 1}`);
+    const t = document.createElement('img');
+    t.src = p.small; t.alt = ''; t.loading = 'lazy';
+    b.append(t);
+    b.addEventListener('click', () => show(i));
+    stripEl.append(b);
+  });
+
+  function renderPages() {
+    pagesEl.replaceChildren();
+    const keep = new Set([0, data.length - 1]);
+    for (let k = cur - 2; k <= cur + 2; k++) keep.add(k);
+    const idx = [...keep].filter((i) => i >= 0 && i < data.length).sort((a, b) => a - b);
+    let prev = -1;
+    for (const i of idx) {
+      if (prev >= 0 && i - prev > 1) { const s = document.createElement('span'); s.textContent = '…'; pagesEl.append(s); }
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = String(i + 1);
+      if (i === cur) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', () => show(i));
+      pagesEl.append(b);
+      prev = i;
+    }
+  }
+
+  function show(n: number) {
+    cur = (n + data.length) % data.length;
+    const p = data[cur];
+    imgEl.src = p.full;
+    imgEl.alt = p.title || `Photo ${cur + 1}`;
+    q('.lb-title').textContent = p.title;
+    q('.lb-cap').textContent = p.caption;
+    q('.lb-count').textContent = `${cur + 1} / ${data.length}`;
+    renderPages();
+    [...stripEl.children].forEach((c, i) => (i === cur ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+    stripEl.children[cur]?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    history.replaceState(null, '', `#${cur + 1}`);
+    [cur + 1, cur - 1].forEach((k) => { const o = data[(k + data.length) % data.length]; if (o) new Image().src = o.full; });
+  }
+  function open(n: number) { if (!dlg.open) dlg.showModal(); show(n); }
+
+  document.querySelectorAll<HTMLButtonElement>('.tile').forEach((b) => b.addEventListener('click', () => open(Number(b.dataset.i))));
+  q('.lb-close').addEventListener('click', () => dlg.close());
+  q('.lb-prev').addEventListener('click', () => show(cur - 1));
+  q('.lb-next').addEventListener('click', () => show(cur + 1));
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+  dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+  let x0 = 0;
+  stage.addEventListener('touchstart', (e) => { x0 = e.changedTouches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); });
+  const m = location.hash.match(/^#(\d+)$/);
+  if (m && data[Number(m[1]) - 1]) open(Number(m[1]) - 1);
+
+  // ===== Tile layout: each photo goes into the currently shortest column, =====
+  // so photos 1, 2, 3... run across the top. Adjust these three numbers:
+  const MAX_COLUMNS = 3;   // most columns on a wide screen
+  const MIN_WIDTH = 260;   // narrowest a column may get (px) before dropping a column
+  const GAP = 12;          // space between photos (px)
+
+  const list = document.querySelector('.photo-page .tiles') as HTMLElement | null;
+  if (list) {
+    const items = [...list.children] as HTMLElement[];
+    let lastW = 0;
+    const layout = () => {
+      const W = list.clientWidth;
+      if (!W || W === lastW) return;
+      lastW = W;
+      const n = Math.max(1, Math.min(MAX_COLUMNS, Math.floor((W + GAP) / (MIN_WIDTH + GAP))));
+      const colW = (W - GAP * (n - 1)) / n;
+      const heights = new Array(n).fill(0);
+      for (const li of items) {
+        const img = li.querySelector('img')!;
+        const ratio = Number(img.getAttribute('height')) / Number(img.getAttribute('width')) || 1;
+        const c = heights.indexOf(Math.min(...heights));
+        li.style.width = `${colW}px`;
+        li.style.left = `${c * (colW + GAP)}px`;
+        li.style.top = `${heights[c]}px`;
+        heights[c] += colW * ratio + GAP;
+      }
+      list.style.height = `${Math.max(0, Math.max(...heights) - GAP)}px`;
+      list.classList.add('masonry');
+    };
+    layout();
+    new ResizeObserver(layout).observe(list);
+  }
+</script>

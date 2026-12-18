@@ -1,0 +1,6 @@
+Title: Gallery name
+Description: One line about this gallery (optional)
+
+# One photo per line: filename | title | caption
+# Photos in this folder that are not listed still show up, after the listed ones.
+example.jpg | A title | A short caption

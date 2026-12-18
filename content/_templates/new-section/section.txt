@@ -1,0 +1,4 @@
+Title: Heading (optional)
+Layout: side  (or grid for a photo mosaic)
+
+The text for this block. Put its photos in the same folder.

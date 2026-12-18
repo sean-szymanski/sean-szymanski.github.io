@@ -1,0 +1,14 @@
+CURRENT PROBLEMS (to address later)
+===================================
+
+1. Large photo files slow down building the site
+   - content/photography/ holds about 92 photos totalling ~340 MB (many 5-8 MB each).
+   - The site makes three smaller web versions of each photo (thumbnail, strip
+     thumbnail, full view), so visitors only download small files. But the first
+     "npm run dev" page load and every "npm run build" have to process all the
+     originals, which can take several minutes. The GitHub Pages build will also
+     take longer.
+   - Possible fixes: shrink photos to ~3000 px on the long edge before saving them
+     in content/ (quality stays great on screen), and remove duplicates
+     (e.g. "IMG_1578 2.JPG" looks like a copy of "IMG_1578.JPG").
+   - Same applies to large photos in other folders (portfolio, adventure, etc.).

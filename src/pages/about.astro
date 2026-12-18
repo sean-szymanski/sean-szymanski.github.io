@@ -1,0 +1,14 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { doc, firstImage } from '../lib/content';
+const d = doc('about')!;
+const photo = firstImage('about', 'photo');
+---
+<Base title="About">
+  <div class="wrap narrow about section">
+    {photo && <Image src={photo.data} alt="Sean Szymanski" widths={[600, 1000, 1400]} sizes="(min-width: 800px) 46rem, 100vw" />}
+    <h1>About me</h1>
+    <div class="prose" set:html={d.html} />
+  </div>
+</Base>

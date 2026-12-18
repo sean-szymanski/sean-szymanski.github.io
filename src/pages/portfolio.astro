@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { projects, cardShape } from '../lib/content';
+import { link } from '../lib/url';
+const professional = projects('professional');
+const other = projects('other');
+---
+<Base title="Portfolio">
+  <section class="section portfolio-page">
+    <div class="wrap">
+      <h2>Professional Experience</h2>
+      <div class="card-grid">
+        {professional.map((p) => (
+          <article class="card">
+            {p.cover && <div class="pic"><Image src={p.cover.data} alt={p.name} widths={[400, 800]} sizes="(min-width: 900px) 360px, 100vw" style={`aspect-ratio: ${cardShape}; object-position: ${p.posX} ${p.posY}; transform-origin: ${p.posX} ${p.posY}; transform: scale(${p.zoom})`} /></div>}
+            <div class="card-body">
+              <h3>{p.name}</h3>
+              {p.title && <p class="sub-title">{p.title}</p>}
+              {p.role && <p class="role">{p.role}</p>}
+              <p class="blurb">{p.summary}</p>
+              <a class="more" href={link(`/detailed-portfolio#${p.slug}`)}>Learn more</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2>Other Projects</h2>
+      <div class="card-grid compact">
+        {other.map((p) => (
+          <article class="card">
+            {p.cover && <div class="pic"><Image src={p.cover.data} alt={p.name} widths={[300, 600]} sizes="(min-width: 900px) 260px, 50vw" style={`aspect-ratio: ${cardShape}; object-position: ${p.posX} ${p.posY}; transform-origin: ${p.posX} ${p.posY}; transform: scale(${p.zoom})`} /></div>}
+            <div class="card-body">
+              <h3>{p.name}</h3>
+              <p class="blurb">{p.summary}</p>
+              <a class="more" href={link(`/detailed-portfolio#${p.slug}`)}>Learn more</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="btn-row center portfolio-buttons">
+        <a class="btn" href={link('/detailed-portfolio')}>View Detailed Portfolio</a>
+        <a class="btn" href={link('/resume')}>View Resume</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* No orange line under the header on this page */
+  :global(body:has(.portfolio-page) .site-header) { border-bottom: 0; }
+
+  /* Page colors */
+  :global(html body:has(.portfolio-page)) { background: #2c2c2c; color: #fff; }   /* page background + text color */
+  .portfolio-page { padding-top: 4.5rem; }                                       /* space above "Professional Experience" */
+  .section.alt { background: #363636; }                                       /* Other Projects background */
+  .card { color: var(--ink); border: 4px solid #d9e0e4; border-radius: 10px; }  /* dark card text; border = thickness + color; border-radius = corner rounding */
+  .card .sub-title { margin-top: -.3rem; }                                       /* pulls company description up to company name */
+  .card .blurb { margin-top: 0; }                                                /* space between role and work description */
+  .card .role { margin: .6rem 0 0; padding-top: .6rem; border-top: 1px solid #e3e7ea; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: #d98608; } /* role: small caps label under a thin divider; color = between site orange #fa9d11 and dark #b86e00 */
+  .pic { overflow: hidden; }                                                  /* trims the zoomed picture to its frame */
+  .card :global(img) { height: auto; object-fit: cover; }                        /* shape, position + zoom are set in content/portfolio/portfolio.txt */
+
+  /* Section headings (both sections use these): centered, short orange line under */
+  h2 { text-align: center; margin-bottom: 4rem; font-size: clamp(2rem, 4vw, 2.75rem); }  /* font-size = same as "Extended Portfolio" title */                            /* margin-bottom = space above the cards */
+  h2::after { content: ""; display: block; width: 8rem; height: 3px; background: #fa9d11; margin: 1.2rem auto 0; } /* width = line length, height = thickness */
+  .section-intro { text-align: center; color: #c7d0d5; margin: -1.5rem auto 2rem; }
+  .portfolio-buttons { gap: 20rem; margin-top: 4.5rem; margin-bottom: 1.5rem; }                       /* gap = space between buttons */
+</style>

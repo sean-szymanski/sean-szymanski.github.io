@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { link } from '../lib/url';
+import luloUrl from '../assets/fonts/LuloClean.otf?url';
+const {
+  title,
+  description = 'Personal and professional website for Sean Szymanski, a mechanical engineer, athlete, and photographer from Seattle, WA.',
+  overlay = false,
+  hideHeader = false,
+  hideFooter = false,
+} = Astro.props;
+const fullTitle = title ? `${title} | Sean Szymanski` : 'Sean Szymanski | Mechanical Engineer';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
+     <link rel="preload" href={luloUrl} as="font" type="font/otf" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+     {!hideHeader && <Header overlay={overlay} />}
+    <main id="main"><slot /></main>
+    {!hideFooter && <Footer />}
+  </body>
+</html>

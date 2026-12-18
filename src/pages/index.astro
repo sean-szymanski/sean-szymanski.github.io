@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { doc, firstImage } from '../lib/content';
+import { link } from '../lib/url';
+const home = doc('home');
+const hero = firstImage('home', 'hero');
+---
+<Base hideHeader hideFooter>
+  <section class="hero">
+    {hero && <Image src={hero.data} alt="" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />}
+    <div class="wrap content">
+      <h1>{home?.meta.name ?? 'Sean Szymanski'}</h1>
+      {home?.meta.tagline && <p class="tagline">{home.meta.tagline}</p>}
+      {home?.html && <div class="prose" set:html={home.html} />}
+      <div class="btn-row center">
+        <a class="btn ghost" href={link('/portfolio')}>Professional</a>
+        <a class="btn ghost" href={link('/about')}>Personal</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero > :global(img) { object-position: 50% 15%; }   /* which part of the photo shows: 1st = left/right, 2nd = up/down (0% = show the top of the photo, so it slides down; 50% = centered) */
+</style>

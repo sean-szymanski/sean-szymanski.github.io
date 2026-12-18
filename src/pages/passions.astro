@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { doc, firstImage } from '../lib/content';
+import { link } from '../lib/url';
+const d = doc('passions')!;
+const cards = [
+  { label: 'Adventure', href: '/adventure', key: 'adventure' },
+  { label: 'Photography', href: '/photography', key: 'photography' },
+  { label: 'Design', href: '/design', key: 'design' },
+].map((c) => ({ ...c, text: d.meta[c.key], image: firstImage('passions', c.key) }));
+---
+<Base title="Passions">
+  <section class="section passions-page">
+    <div class="wrap">
+      <h2>Passions</h2>
+      <div class="prose passions-blurb" set:html={d.html} />
+      <div class="passion-grid">
+        {cards.map((c) => (
+          <a class="passion" href={link(c.href)}>
+            {c.image && <Image src={c.image.data} alt="" widths={[400, 800]} sizes="(min-width: 900px) 360px, 100vw" />}
+            <h3>{c.label}</h3>
+            <p>{c.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .passion :global(img) { height: auto; aspect-ratio: 4 / 3.6; max-height: 40vh; } /* aspect-ratio = photo shape (width / height; bigger 2nd number = taller); max-height 40vh = at most 40% of the screen height */
+  :global(html body:has(.passion-grid)) { background: #2c2c2c; color: #fff; } /* page background + main text color */
+  .passion p { color: #c9d0d4; } /* small text under each heading (light gray so it shows on the dark background) */
+  :global(body:has(.passion-grid) .site-header) { border-bottom: 0; } /* no orange line under the header on this page */
+  .passions-page { padding-top: 4.5rem; }   /* space above "Passions" */
+  h2 { text-align: center; margin-bottom: 2rem; font-size: clamp(2rem, 4vw, 2.75rem); }   /* margin-bottom = space between title and blurb */
+  h2::after { content: ""; display: block; width: 8rem; height: 3px; background: #fa9d11; margin: 1.2rem auto 0; }   /* orange line: width = length, height = thickness */
+  .passions-blurb { color: #fff; text-align: center; max-width: 60ch; margin: 0 auto 4rem; font-size: 1.2rem; }   /* blurb: color, size; last margin = space above the photos */
+  .passion:hover h3 { color: #fa9d11; }   /* heading color when the mouse is over a box (was blue) */
+  .passion :global(img) { transition: transform .25s ease, box-shadow .25s ease; }   /* .25s = how fast the hover effect happens */
+  .passion:hover :global(img) { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }   /* -4px = how far the photo lifts; shadow = the dark glow under it */
+</style>

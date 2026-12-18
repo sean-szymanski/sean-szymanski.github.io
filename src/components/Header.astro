@@ -1,0 +1,57 @@
+---
+import { link } from '../lib/url';
+const { overlay = false } = Astro.props;
+
+// Edit menu labels / order here.
+const nav = [
+  { label: 'portfolio', href: '/portfolio', children: [
+    { label: 'resume', href: '/resume' },
+    { label: 'detailed portfolio', href: '/detailed-portfolio' },
+  ]},
+  { label: 'passions', href: '/passions', children: [
+    { label: 'adventure', href: '/adventure' },
+    { label: 'photography', href: '/photography' },
+    { label: 'design', href: '/design' },
+  ]},
+  { label: 'about', href: '/about' },
+  { label: 'contact', href: '/contact' },
+];
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const here = Astro.url.pathname.replace(base, '').replace(/\/$/, '') || '/';
+const active = (h: string) => here === h || here.startsWith(h + '/');
+const parentActive = (i: any) => active(i.href) || i.children?.some((c: any) => active(c.href));
+---
+<header class:list={['site-header', { overlay }]}>
+  <div class="wrap bar">
+    <a class="brand" href={link('/')}>
+      <strong>Sean Szymanski</strong>
+      <span>adventurer | athlete | engineer</span>
+    </a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="nav" aria-label="Main">
+      <ul class="menu">
+        {nav.map((item) => (
+          <li>
+            <a href={link(item.href)} aria-current={parentActive(item) ? 'page' : undefined}>{item.label}</a>
+            {item.children && (
+              <ul class="sub">
+                {item.children.map((c) => (
+                  <li><a href={link(c.href)} aria-current={active(c.href) ? 'page' : undefined}>{c.label}</a></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const btn = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('site-nav');
+  btn?.addEventListener('click', () => {
+    const open = nav!.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+</script>

@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { doc } from '../lib/content';
+const d = doc('contact')!;
+const { name, position, location, phone = '', email = '' } = d.meta;
+---
+<Base title="Contact" hideFooter>
+  <section class="contact-band">
+    <div class="wrap contact-card">
+      <h1 class="c-name">{name}</h1>
+      {position && <span>{position}</span>}
+      {location && <span>{location}</span>}
+      {phone && <a class="c-gap" href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>}
+      {email && <a href={`mailto:${email}`}>{email}</a>}
+    </div>
+  </section>
+</Base>
+<style>
+  .contact-card { gap: .45rem; }   /* space between each line (was .15rem) */
+  .contact-card .c-name { margin-bottom: 0; line-height: 1.1; }   /* margin-bottom = space between your name and your title; line-height = height of the name line */
+  .contact-card .c-name, .contact-card a { font-style: normal; }   /* name, phone, email not italic (position + location stay italic) */
+</style>
