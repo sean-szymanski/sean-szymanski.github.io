@@ -2,3 +2,11 @@ TO DO
 =====
 
 - Fix Odysseus cover photo
+
+SEO (show up when people search my name):
+- DONE (not pushed yet): Switch site address in astro.config.mjs (line 11) to https://sean-szymanski.com
+- DONE: Google Search Console set up for sean-szymanski.com (verified automatically via Cloudflare; keep its TXT record)
+- After the SEO pieces are pushed: submit the sitemap in Search Console
+- Add sean-szymanski.com to LinkedIn, GitHub, Instagram, Strava, etc.
+- Ask Claude to add: sitemap, robots.txt, "person" structured data (needs my LinkedIn + other profile links), official-address tags, link preview info
+  To give Claude: profile links (LinkedIn, Instagram, Strava, GitHub...), job title / one-liner, photo for link previews (default: landing hero photo)

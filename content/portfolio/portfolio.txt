@@ -29,27 +29,41 @@ Card image: 50% | 60% | 50%
 Title: Mechanical Engineering Consulting
 Role: Design Engineer
 Dates: 2023-2026
-Summary: I worked at 6 different companies across New Zealand developing novel architechtural solutions
+Summary: At Caliber Design, I worked within 6 different companies to provide novel engineering solutions in a variety of industries.
 
+
+#### Caliber Design
+
+Caliber Design is a mechanical engineering company that works on a Secondment Model. They place engineers with companies in need of talent where they act as members of the team for periods of time ranging from a few weeks to years. As a Caliber engineer, I worked across 6 different companies, developing engineering solutions and gaining experience across many areas.
 #### Enatel
 
-I helped to design and build the Enatel Outdoor Charger.
+At Enatel, I worked on a variety of mechanical solutions to fit needs for their electric forklift charging and telecom products. My primary task at Enatel was to design and bring to manufacture the Enatel Outdoor Charger. Within a team of 3 mechanical engineers, I prototyped, designed, tested, and brought the charger to life. 
+
+I participated in nearly the full product development cycle, starting with researching and writing a product specification document to allow the product to meet UL 1564 requirements. Once the product was designed, I worked with local suppliers to coordinate manufacturing, completed extensive thermal testing, and took the unit through HALT/HASS testing, implementing design changes at each step. Finally, I coordinated with the manufacturing floor to create an efficient and effective production line for the unit. Working at Enatel gave me a full product lifecycle experience that greatly improved my engineering knowledge.
 
 #### Holmes Solutions
 
-I did a bunch of things for holmes solutions.
+At Holmes Solutions I worked on the drivetrain of their Switchback product: a powered drive unit for zip line amusement rides. On this project, I performed extensive FEA on critical components, implemented resulting design improvements, and completed drawings for their next product iteration.
+
+Beyond this, I also completed the design of a test article intended to mimic a live load to be used for local testing. My time at Holmes was a great experience within a fast-paced safety critical environment.
 
 #### BA Sprayers
 
-I did a bunch of things for holmes solutions.
+For BA Sprayers, I completed an independent analysis project on a tractor trailer sprayer arm system intended to be used for agricultural spraying. I identified weaknesses in the current design and suggested design improvements.
 
 #### UMC Innovation
 
-I did a bunch of things for holmes solutions.
+At UMC Innovation, I worked on a new barbed wire production machine. I updated the CAD of the current machine, completing structural steel design work and other design improvements.
 
 #### United Steel
 
-I did a bunch of things for holmes solutions.
+I completed an independent project for United Steel to assist with their site move and upgrade. I took measurements of existing equipment, coordinated with the branch manager to design their new site layout, and conveyed this information to the engineering and drafting teams creating the new site. 
+
+Beyond this, I completed a series of structural steel projects to develop bolsters for steel beam and steel mesh storage. I designed these bolsters to meet the AS/NZS 1170 seismic requirements, verifying this with hand calculations and FEA. After initial design, analysis, and drawing packages, I worked with a seismic certifier to have the racking units officially certified.
+
+#### Unnamed Startup
+
+I additionally worked for a local startup developing an electric vehicle for a new niche. Over the course of a few months, one other Caliber engineer and I were tasked with developing the mechanical sheetmetal structure of this vehicle for initial prototyping. We completed rapid design development of the entire mechanical structure for this initial prototype vehicle, completed a preliminary analysis, and passed this on to their team to create drawings for prototype production.
 
 
 === professional / 02-Jetoptera
@@ -63,9 +77,9 @@ Summary: As a member of Jetoptera, I led mechanical and systems engineering proj
 Link: https://www.jetoptera.com
 Link label: Visit jetoptera.com
 
-Jetoptera is a startup creating Vertical Take Off and Landing (VTOL) transportation vehicles which use a unique propulsion system, called FPS. Jetoptera is developing several vehicles using this technology from small UAVs to full-scale flying cars. Originally, I joined Jetoptera for an internship in 2019 and returned after graduating in the role of Lead Engineer.
+Jetoptera is a startup creating Vertical Take Off and Landing (VTOL) transportation vehicles which use a unique propulsion system, called FPS. Jetoptera is developing several vehicles using this technology from small UAVs to full-scale flying cars. 
 
-As lead engineer, I oversaw 4 externally funded programs aimed to further demonstrate Jetoptera's technology. The programs included: acoustic wind tunnel testing of Jetoptera's propulsion system, creation and testing of novel flap design, and wind tunnel testing of a novel VTOL aircraft model. As lead engineer, I led execution of these projects, including: defining project scope and deliverables, maintaining project schedule, managing contracted engineers, directing test article design, working with manufacturers to produce models, interfacing with engineering teams to assemble models, and leading testing efforts. Additionally, I completed mechanical design such as: model structure design, compressed air routing, dynamic seal design, measurement and instrumentation design, and propulsion system design.
+As lead engineer, I oversaw 5 externally funded programs aimed to further demonstrate Jetoptera's technology. The programs included: acoustic wind tunnel testing of Jetoptera's propulsion system, creation and testing of novel flap design, and wind tunnel testing of a novel VTOL aircraft model. As lead engineer, I led execution of these projects, including: defining project scope and deliverables, maintaining project schedule, managing contracted engineers, directing test article design, working with manufacturers to produce models, interfacing with engineering teams to assemble models, and leading testing efforts. Additionally, I completed mechanical design: initial concepting, model structure design, compressed air routing, dynamic seal design, measurement and instrumentation design, and propulsion system design.
 
 In addition, I led Jetoptera's internal efforts across many projects, engineering and otherwise. I completed design and organized tests to utilize Jetoptera's propulsion system on watercraft, completed integration and aircraft design for smaller UAVs, and developed CAD models for conceptual aircraft designs. Additionally, I completed other tasks such as designing a trade show model, creating investor presentations, and helping with funding proposals. Because Jetoptera is a startup, I gained experience in many different aspects of engineering and business. I learned what it takes to lead engineering efforts to a timely and successful completion and how those efforts contribute to the ultimate success of the company.
 
@@ -123,19 +137,17 @@ Card image: 50% | 50% | 110%
 Title: Conversion of Ram Promaster to Livable Vehicle
 Role: NA
 Dates: 2026
-Summary: I spent roughly 8 months of nights and weekends building out a Ram Promaster into a custom adventure vehicle.
+Summary: I spent 8 months of nights and weekends converting a Ram Promaster into my ultimate custom adventure vehicle.
 
 #### Overview
 
-During high school, I participated extensively in FIRST Robotics. With fewer than 10 committed members, my team was extremely small, allowing me to quickly become an integral part of the team. Averaging more than 6 hours a day in robotics during the 3 month build seasons, I quickly integrated FRC, and engineering, into my life.
+After seeing the number of adventure vehicles in use across the country, my partner and I decided that we would like to spend some time off work travelling the country and pursuing our passions outside of engineering. Naturally, as an engineer, I determined that converting a vehicle of my own would be a rewarding and fun path.
 
-#### Personal work
+Over the course of 8 months, I designed and built out a Ram Promaster to meet our travel needs. As a mechanical engineer, I obviously had a base of design skills before this project, but did not have extensive hands-on experience in this space, making this a true challenge. I was determined to produce the best vehicle.
 
-In robotics, I participated in the design, prototyping, and manufacture of every major system of the robot for two years. While on the team, I played every role from team member to vice president. While in these roles, I participated heavily in robot design, created CAD models, manufactured parts, prototyped parts, performed analysis, advised younger members, coordinated club activities, led teams of members from system design to final manufacturing, led design reviews, and more. In robotics, I got to work on every part of the engineering process, which was an amazing experience that gave me extensive knowledge across every system of the robot, forcing me to understand how every aspect of each system function and interacted.
+I used CAD to create an initial sketch of the vehicle and started working from there. Acting as a YouTube apprentice, I ticked steps off one at a time, slowly improving in quality as I went. After months of work (and some blood, sweat, and tears), my vision was complete and we now have a functional van capable of taking us on adventures across the country. 
 
-#### Summary
-
-My favorite part of FIRST was the rapid prototyping aspect. As a senior member of the team, I had the expertise to be one of our team's rapid prototypers. On our 2016 robot, I demonstrated the feasibility of the systems that collected balls, shot balls, moved balls through our robot, and actuated the robot's arms. This was extremely rewarding, as I was able to push our designs to the next phase by showing feasibility.
+We lived in the van for 6 months, travelling across the US and Canada, adventuring wherever we went. This project was one of the most rewarding I've ever worked on and has truly made me a more fully complete engineer. 
 
 
 === other / 001-formula-sae
@@ -162,9 +174,9 @@ The following year, I worked to redesign the transmission mounting to be lighter
 Name: Odysseus
 Show: yes
 Card image: 50% | 80% | 130%
-Summary: A CNC lathe/mill combination to autonomously manufacture pieces out of blue foam.
+Summary: I participated in a group project to create a CNC lathe/mill combination to autonomously manufacture pieces out of blue foam.
 Link: https://www.youtube.com/watch?v=7h1OhqKR4n8
-Link label: Watch the video
+Link label: Watch the Video
 
 During my sophomore year at Olin, I worked with 4 team members to create Odysseus: a CNC lathe/mill. Odysseus, our final product for our Principles of Engineering class, has 3 axes of freedom which it uses to rotate stock and move a rotary tool vertically and horizontally. Based on this movement, it combines functionality of a lathe and mill to create 3D CNC parts.
 
@@ -246,7 +258,7 @@ I also designed and built the system to house the electrical enclosures while th
 === other / 04-mechanical-design
 Name: Mechanical Design
 Show: yes
-Card image: 70% | 50% | 110%
+Card image: 75% | 50% | 100%
 Summary: CAD, FEA, and assembly drawings from a mechanical design class at Olin.
 
 #### Overview

@@ -77,6 +77,7 @@ const json = JSON.stringify(photos).replace(/</g, '\\u003c');
   /* Tile layout (set by the script below): photos fill across the top first */
   .photo-page .tiles.masonry { columns: auto; position: relative; }
   .photo-page .tiles.masonry li { position: absolute; margin: 0; }
+  .photo-page .tiles { margin-bottom: 8rem; }   /* space below the photo gallery, above the footer */
 </style>
 
 <script>

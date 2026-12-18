@@ -14,11 +14,11 @@ WHERE THINGS LIVE
     about/         text.txt + photo
     contact/       text.txt (Name, Position, Location, Phone, Email)
     resume/        resume.jpg (shown on page) + resume.pdf (download)
-    passions/      text.txt + adventure.jpg, photography.jpg, design.jpg
+    passions/      text.txt + adventure.jpg, photography.jpg, Tinkering.jpg
     portfolio/     Portfolio + Detailed Portfolio pages (see below)
     adventure/     adventure.txt (ALL the text, one "=== Section 1: skiing" block per
                    section, in page order) + one photo folder per section
-    design/        text.txt intro + one numbered folder per block
+    tinkering/     text.txt intro + photos straight in the folder (one gallery)
     photography/   text.txt (blurb) + all gallery photos
     _templates/    starter folders to copy
   Layout code (colors, sizes, spacing) is in src/ - normally ask Claude.

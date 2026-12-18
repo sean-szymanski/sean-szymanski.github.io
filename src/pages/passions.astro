@@ -7,7 +7,7 @@ const d = doc('passions')!;
 const cards = [
   { label: 'Adventure', href: '/adventure', key: 'adventure' },
   { label: 'Photography', href: '/photography', key: 'photography' },
-  { label: 'Design', href: '/design', key: 'design' },
+  { label: 'Tinkering', href: '/tinkering', key: 'tinkering' },
 ].map((c) => ({ ...c, text: d.meta[c.key], image: firstImage('passions', c.key) }));
 ---
 <Base title="Passions">
@@ -20,7 +20,7 @@ const cards = [
           <a class="passion" href={link(c.href)}>
             {c.image && <Image src={c.image.data} alt="" widths={[400, 800]} sizes="(min-width: 900px) 360px, 100vw" />}
             <h3>{c.label}</h3>
-            <p>{c.text}</p>
+            {c.text && <p>{c.text}</p>}
           </a>
         ))}
       </div>
@@ -40,4 +40,9 @@ const cards = [
   .passion:hover h3 { color: #fa9d11; }   /* heading color when the mouse is over a box (was blue) */
   .passion :global(img) { transition: transform .25s ease, box-shadow .25s ease; }   /* .25s = how fast the hover effect happens */
   .passion:hover :global(img) { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }   /* -4px = how far the photo lifts; shadow = the dark glow under it */
+  @media (max-width: 820px) {   /* phones only (no mouse hover), so show that the boxes are links */
+    .passion { display: block; background: #404040; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .65); overflow: hidden; }   /* each box = raised button: background = box color (slightly lighter than page), border-radius = corner rounding, shadow = 0 6px 16px distance/blur, .45 = darkness */
+    .passion h3 { margin: 0; padding: .9rem 1rem; }   /* .9rem = equal space above and below the heading (centers it under the photo); 1rem = space from the box's left edge */
+    .passion h3::after { content: " →"; }   /* arrow after each heading */
+  }
 </style>

@@ -11,7 +11,7 @@ const blocks = sections('adventure').map((s) => ({ ...s, flip: s.layout === 'sid
     <div class="page-head"><h1>Adventure</h1></div>
     {blocks.map((s, i) => <Story title={s.title} html={s.html} photos={i === 0 ? [] : s.photos} layout={s.layout} flip={s.flip} gallery={s.layout !== 'grid'} />)}
     <div class="btn-row" style="padding:1rem 0 4rem">
-      <a class="btn" href={link('/photography')}>View my photographs</a>
+      <a class="btn" href={link('/photography')}>View My Photographs</a>
     </div>
   </div>
 </Base>
@@ -25,5 +25,43 @@ const blocks = sections('adventure').map((s) => ({ ...s, flip: s.layout === 'sid
   .adventure-page :global(.story-photos.slides) { max-height: 55vh; }   /* slideshows: same height cap */
   :global(html body:has(.adventure-page)) { background: #2c2c2c; color: #fff; }   /* page background + text color */
   .adventure-page { max-width: 1250px; }   /* how wide the page content gets (rest of the site is 1120px); bigger = wider text and photos */
-  .adventure-page :global(.story-photos.mosaic) { columns: 3 250px; }   /* bottom photo tiles: 3 = number of columns; 250px = narrowest a column gets before dropping to fewer */
+  .adventure-page :global(.story-photos.mosaic) { columns: 3 250px; }   /* bottom photo tiles before the script below takes over (column count etc. is set in the script) */
+  .adventure-page :global(.story-photos.mosaic.masonry) { columns: auto; position: relative; }   /* tile layout set by the script below */
+  .adventure-page :global(.story-photos.mosaic.masonry > *) { position: absolute; margin: 0; }
+  .adventure-page :global(.story.grid:last-of-type) { padding-top: 6rem; }   /* "More adventures": extra space above it (other sections use 1.5rem) */
+  .adventure-page :global(.story.grid:last-of-type h2) { font-size: clamp(2rem, 4vw, 2.75rem); }   /* "More adventures" text size, same as the "Adventure" title (2rem on phones up to 2.75rem on wide screens) */
+  .adventure-page :global(.story.grid:last-of-type h2::after) { content: ""; display: block; width: 6rem; height: 3px; background: #fa9d11; margin-top: .6rem; }   /* orange line under "More adventures": width = length, height = thickness, margin-top = gap above the line */
 </style>
+
+<script>
+  // ===== Bottom photo tiles: each photo goes into the currently shortest column, =====
+  // so photos 1, 2, 3... run across the top (same method as the Photography page). Adjust these three numbers:
+  const MAX_COLUMNS = 3;   // most columns on a wide screen
+  const MIN_WIDTH = 250;   // narrowest a column may get (px) before dropping a column
+  const GAP = 12;          // space between photos (px)
+
+  document.querySelectorAll<HTMLElement>('.adventure-page .story-photos.mosaic').forEach((box) => {
+    const items = [...box.children] as HTMLElement[];
+    let lastW = 0;
+    const layout = (force = false) => {
+      const W = box.clientWidth;
+      if (!W || (W === lastW && !force)) return;
+      lastW = W;
+      const n = Math.max(1, Math.min(MAX_COLUMNS, Math.floor((W + GAP) / (MIN_WIDTH + GAP))));
+      const colW = (W - GAP * (n - 1)) / n;
+      box.classList.add('masonry');
+      items.forEach((el) => (el.style.width = `${colW}px`));
+      const heights = new Array(n).fill(0);
+      for (const el of items) {
+        const c = heights.indexOf(Math.min(...heights));
+        el.style.left = `${c * (colW + GAP)}px`;
+        el.style.top = `${heights[c]}px`;
+        heights[c] += el.offsetHeight + GAP;
+      }
+      box.style.height = `${Math.max(0, Math.max(...heights) - GAP)}px`;
+    };
+    layout();
+    new ResizeObserver(() => layout()).observe(box);
+    box.querySelectorAll('video').forEach((v) => v.addEventListener('loadedmetadata', () => layout(true))); // videos: redo once their size is known
+  });
+</script>

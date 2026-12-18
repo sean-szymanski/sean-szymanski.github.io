@@ -8,8 +8,8 @@ import { defineConfig } from 'astro/config';
 //  - With your own domain:
 //      site: 'https://yourdomain.com', no base
 export default defineConfig({
-  site: 'https://sean-szymanski.github.io',
+  site: 'https://sean-szymanski.com',
   // base: '/sean-site',
-  redirects: { '/sean': '/' },
+  redirects: { '/sean': '/', '/design': '/tinkering' },
   vite: { build: { assetsInlineLimit: 0 } },
 });

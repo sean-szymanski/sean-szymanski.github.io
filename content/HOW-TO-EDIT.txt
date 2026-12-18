@@ -20,10 +20,10 @@ FOLDER MAP (page -> folder)
   Portfolio           portfolio/    professional/ and other/ -> one folder per project
   Detailed portfolio  portfolio/    text.txt = intro text; portfolio.pdf = download
   Resume              resume/       resume.png (full-page image); resume.pdf (download)
-  Passions            passions/     text.txt; adventure.jpg, photography.jpg, design.jpg
+  Passions            passions/     text.txt; adventure.jpg, photography.jpg, Tinkering.jpg
   Adventure           adventure/    one folder per block of text + photos
   Photography         photography/  one folder per gallery
-  Design              design/       text.txt = intro; one folder per project
+  Tinkering           tinkering/    text.txt = intro; photos go straight in this folder (one gallery)
   About               about/        text.txt; photo.jpg
   Contact             contact/      text.txt (Name, Phone, Email)
 
@@ -51,8 +51,8 @@ ADD A GALLERY
   Copy _templates/new-gallery into photography/, rename it (04-europe), edit
   photos.txt, add photos. The web address becomes /photography/europe.
 
-ADD A BLOCK TO ADVENTURE OR DESIGN
-  Copy _templates/new-section into adventure/ or design/, rename it, edit section.txt,
+ADD A BLOCK TO ADVENTURE
+  Copy _templates/new-section into adventure/, rename it, edit section.txt,
   add photos. "Layout: grid" shows the photos as a mosaic under the text.
   Optional "Link:" and "Link label:" lines add a button.
 

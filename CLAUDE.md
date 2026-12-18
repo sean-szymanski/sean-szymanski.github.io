@@ -1,7 +1,7 @@
 # Sean Szymanski personal website
 
 Static Astro site replacing a Wix site. Owner is a mechanical engineer, not a web developer: explain in plain language.
-Run: `npm run dev` (http://localhost:4321). Build: `npm run build` → `dist/`. Will deploy to GitHub Pages (`.github/workflows/deploy.yml`), custom domain later.
+Run: `npm run dev` (http://localhost:4321). Build: `npm run build` → `dist/`. Published via GitHub Pages (see Publishing below).
 
 ## Working rules
 - Don't create, edit, move or delete files, or run commands that change anything, until Sean says "go ahead" / approves. Reading is fine.
@@ -15,23 +15,38 @@ Run: `npm run dev` (http://localhost:4321). Build: `npm run build` → `dist/`. 
 
 ## Editing model (keep it this way)
 Sean edits all text and photos in `content/`, never layout code. `content/HOW-TO-EDIT.txt` is his guide (its photography section is outdated).
-- One folder per page: home, about, contact, resume, passions, portfolio (all project text in portfolio/portfolio.txt, "=== group / folder" blocks, file order = site order; photos in professional/ and other/ project folders), adventure (all text in adventure/adventure.txt, "=== Section N: folder-without-number" blocks, file order = page order; photos in section folders), design (numbered section folders with section.txt), photography, _templates.
+- One folder per page: home, about, contact, resume, passions, portfolio (all project text in portfolio/portfolio.txt, "=== group / folder" blocks, file order = site order; photos in professional/ and other/ project folders), adventure (all text in adventure/adventure.txt, "=== Section N: folder-without-number" blocks, file order = page order; photos in section folders), tinkering (formerly "design"; text.txt intro + photos directly in the folder, one left-to-right brick gallery), photography, _templates.
 - .txt format: `Key: value` lines, one blank line, then body text (Markdown).
 - Leading numbers on folders/files (01-, 0010 ) set order and aren't shown.
 - `src/lib/content.ts` reads content: doc(), images(), firstImage(), projects(), sections(), subdirs(). `galleries()` there is legacy/unused.
 
 ## Code map
-- Pages: `src/pages/` (index = landing, portfolio, detailed-portfolio, resume, passions, adventure, design, about, contact, photography/index.astro). URLs lowercase.
+- Pages: `src/pages/` (index = landing, portfolio, detailed-portfolio, resume, passions, adventure, tinkering (/design redirects here), about, contact, photography/index.astro). URLs lowercase.
 - `src/layouts/Base.astro` (props: title, hideHeader, hideFooter; preloads font), `src/components/` (Header with menu, Footer, Story), `src/styles/global.css`, `src/lib/url.ts` (link() adds base path).
 - Font: `src/assets/fonts/LuloClean.otf` (@font-face in global.css). License for web use not yet confirmed.
 
 ## Design decisions
-- Header #2c2c2c, name in Lulo Clean #fa9d11, tagline "adventurer | athlete | engineer". Menu: Portfolio (Resume, Detailed portfolio), Passions (Adventure, Photography, Design), About, Contact; collapses at 820px.
+- Header #2c2c2c, name in Lulo Clean #fa9d11, tagline "adventurer | athlete | engineer". Menu: Portfolio (Resume, Detailed portfolio), Passions (Adventure, Photography, Tinkering), About, Contact; collapses at 820px.
 - Footer #2c2c2c, orange top border, right-aligned name + italic "Mechanical Engineer".
-- Landing: no header/footer, hero photo with name, tagline, bio, Professional/Personal buttons.
+- Landing: no header/footer, hero photo with name, tagline, bio, Professional/Personal buttons. Phones (≤820px): photo `object-position: 78% 15%` (index.astro) to keep Sean in frame; text overlaps him (portrait photo for phones was suggested, not decided).
+- Passions: three cards with photo + title only (card text keys in passions/text.txt left blank; `<p>` only renders if text). Intro blurb under the heading.
+- Adventure: bottom "More Adventures" grid section = left-to-right brick layout script in adventure.astro (MAX_COLUMNS/MIN_WIDTH/GAP), heading same size as page h1, orange underline, 6rem space above.
+- Tinkering: heading + full-width intro + one brick gallery (script in tinkering.astro), white behind transparent images, 8rem below gallery. Photography also has 8rem below gallery.
+- CSS gotcha: Astro scoped styles don't beat global `.wrap { padding }`, so put spacing on an inner element (margin) instead.
 - Detailed portfolio: photos in one column, no jump links.
 - Contact: compact dark card, no labels (Name, Position, Location, Phone, Email from contact/text.txt).
 - Photography: single gallery, photos directly in `content/photography/`, caption = file name minus number and extension ("0010 Aoraki.jpg" → "Aoraki"); blurb from photography/text.txt. Page-specific styles live in a `<style is:global>` block in photography/index.astro (not global.css): dark background, orange line under header, centered all-caps hover caption, shortest-column tile layout script (MAX_COLUMNS / MIN_WIDTH / GAP), lightbox viewer.
 
 ## Still open
-Replace placeholder images and resume image/PDFs; check on phone; decide landing hero text alignment; publish to GitHub Pages (set `site`/`base` in astro.config.mjs, walk Sean through repo + Pages step by step); large photo files slow builds (see Current Problems.txt).
+Replace placeholder images and resume image/PDFs; mobile pass in progress (home done, other pages next; Sean checks with browser phone view F12 → Ctrl+Shift+M); typos found in portfolio.txt lines 42, 56, 66 (offered, not fixed); decide landing hero text alignment; large photo files slow builds (see Current Problems.txt).
+SEO items are listed in `To Do.txt`.
+
+## Publishing (status as of 2026-12-18)
+- Repo: github.com/sean-szymanski/sean-szymanski.github.io (public, branch `main`). Local folder is a Git repo with `origin` set; commits use sean-szymanski@users.noreply.github.com (repo-local config). Pushing = Sean's approval each time.
+- Every push to `main` builds and deploys via `.github/workflows/deploy.yml` (withastro/action@v3, `node-version: 24`; Astro needs Node >=22.23).
+- Pages Source = GitHub Actions. Node 24 build works; site is live at https://sean-szymanski.com with Enforce HTTPS on.
+- Domain sean-szymanski.com bought at Cloudflare. DNS: 4 A records on `@` → 185.199.108-111.153, CNAME `www` → sean-szymanski.github.io, all "DNS only" (grey cloud), plus Google's verification TXT record (keep it). Custom domain set in repo Settings → Pages (no CNAME file needed with Actions).
+- `site` in astro.config.mjs (line 11) is now https://sean-szymanski.com: changed locally, NOT committed/pushed yet (Sean is batching changes). Many other local edits since the last push (Design→Tinkering rename with /design redirect, gallery/layout changes, mobile fixes); all uncommitted.
+- Google Search Console: Domain property verified (auto via Cloudflare), was "processing" on 2026-12-18.
+- Next: SEO pieces from To Do.txt (sitemap via @astrojs/sitemap needs npm install approval, robots.txt, Person JSON-LD, canonical tags, Open Graph previews), waiting on Sean's profile links, job title, preview photo. After push: submit sitemap in Search Console.
+- No `gh` CLI installed; GitHub's public API works for checking workflow runs (job logs need Sean to screenshot them).

@@ -38,7 +38,7 @@ for (const p of all) for (const g of p.galleries) for (const m of g) {
             <div class="prose">
               <div class="head">
                 <h3>{p.name}</h3>
-                {(p.role || p.dates) && <p>{[p.role, p.dates].filter(Boolean).join(', ')}</p>}
+                {p.role && <p>{p.role}</p>}
               </div>
               <Fragment set:html={p.html} />
               {p.url && <p><a class="btn ghost" href={p.url} target="_blank" rel="noopener">{p.urlLabel}</a></p>}

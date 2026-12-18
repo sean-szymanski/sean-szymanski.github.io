@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { doc, images } from '../lib/content';
+const intro = doc('tinkering')!;
+const photos = images('tinkering');   // every photo directly in content/tinkering, in file-name order
+---
+<Base title="Tinkering">
+  <div class="wrap tinkering-page">
+    <div class="page-head">
+      <h1>{intro.meta.heading ?? 'Tinkering'}</h1>
+      <div class="prose lead" set:html={intro.html} />
+    </div>
+    <div class="story-photos mosaic">
+      {photos.map((p) => <Image src={p.data} alt="" widths={[400, 800, 1400]} sizes="(min-width: 820px) 33vw, 100vw" />)}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .tinkering-page .mosaic { margin-bottom: 8rem; }   /* space under the photos, above the footer */
+  .tinkering-page .lead, .tinkering-page .lead :global(p) { max-width: none; }   /* intro text runs the full width of the page */
+  .tinkering-page :global(.story-photos img) { height: auto; background: #fff; }   /* keep each photo's original shape (no stretching or cropping); background = color behind see-through parts of a photo */
+  .tinkering-page .mosaic { columns: 3 250px; }   /* photo tiles before the script below takes over */
+  :global(.tinkering-page .mosaic.masonry) { columns: auto; position: relative; }   /* tile layout set by the script below */
+  :global(.tinkering-page .mosaic.masonry > *) { position: absolute; margin: 0; }
+</style>
+
+<script>
+  // ===== Photo tiles: each photo goes into the currently shortest column, =====
+  // so photos 1, 2, 3... run across the top (same as Adventure and Photography). Adjust these three numbers:
+  const MAX_COLUMNS = 3;   // most columns on a wide screen
+  const MIN_WIDTH = 250;   // narrowest a column may get (px) before dropping a column
+  const GAP = 12;          // space between photos (px)
+
+  const box = document.querySelector('.tinkering-page .mosaic') as HTMLElement | null;
+  if (box) {
+    const items = [...box.children] as HTMLElement[];
+    let lastW = 0;
+    const layout = () => {
+      const W = box.clientWidth;
+      if (!W || W === lastW) return;
+      lastW = W;
+      const n = Math.max(1, Math.min(MAX_COLUMNS, Math.floor((W + GAP) / (MIN_WIDTH + GAP))));
+      const colW = (W - GAP * (n - 1)) / n;
+      box.classList.add('masonry');
+      items.forEach((el) => (el.style.width = `${colW}px`));
+      const heights = new Array(n).fill(0);
+      for (const el of items) {
+        const c = heights.indexOf(Math.min(...heights));
+        el.style.left = `${c * (colW + GAP)}px`;
+        el.style.top = `${heights[c]}px`;
+        heights[c] += el.offsetHeight + GAP;
+      }
+      box.style.height = `${Math.max(0, Math.max(...heights) - GAP)}px`;
+    };
+    layout();
+    new ResizeObserver(layout).observe(box);
+  }
+</script>

@@ -1,5 +1,0 @@
-Title: Quadcopter
-Link: /detailed-portfolio#quadcopter
-Link label: See this project in my portfolio
-
-One of the things I spent a lot of time tinkering with was a quadcopter. I decided to make it while at school and created it using a 3D-printed base and a laser-cut top. It flies pretty well, and I've even carried it with me on some hikes to get cool shots.
