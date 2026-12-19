@@ -1,12 +1,24 @@
 TO DO
 =====
 
+Next:
+- Check the site on my computer (npm run dev), or ask Claude to run a build check
+- Push the SEO changes to GitHub (ask Claude)
+- After the push: submit sitemap.xml in Google Search Console (Sitemaps in the left menu)
+- After the push: test the link preview at linkedin.com/post-inspector
+
+Next version:
+- Replace placeholder resume (image + PDFs) and portfolio images
+
+Later:
+- Confirm the Lulo Clean font license allows use on a website
+- Optional: shrink large photos (~3000 px long edge) so builds/pushes are faster
 - Fix Odysseus cover photo
 
 SEO (show up when people search my name):
-- DONE (not pushed yet): Switch site address in astro.config.mjs (line 11) to https://sean-szymanski.com
+- DONE (pushed 2026-12-18): Switch site address in astro.config.mjs (line 11) to https://sean-szymanski.com
 - DONE: Google Search Console set up for sean-szymanski.com (verified automatically via Cloudflare; keep its TXT record)
-- After the SEO pieces are pushed: submit the sitemap in Search Console
-- Add sean-szymanski.com to LinkedIn, GitHub, Instagram, Strava, etc.
-- Ask Claude to add: sitemap, robots.txt, "person" structured data (needs my LinkedIn + other profile links), official-address tags, link preview info
-  To give Claude: profile links (LinkedIn, Instagram, Strava, GitHub...), job title / one-liner, photo for link previews (default: landing hero photo)
+- DONE (2026-12-19): website added to LinkedIn and GitHub (no other profiles to add)
+- DONE (not pushed yet, 2026-12-18): sitemap, robots.txt, "person" info, official-address tags, link previews
+  More profile links go on the "Profiles:" line in content/home/text.txt (line 3), separated by commas.
+  Job title comes from "Position:" in content/contact/text.txt. Preview photo = landing hero photo.

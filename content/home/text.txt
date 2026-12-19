@@ -1,4 +1,5 @@
 Name: Sean Szymanski
 Tagline: adventurer | explorer | creator | builder | engineer
+Profiles: https://www.linkedin.com/in/sean-szymanski/
 
 I am an explorer, an athlete, an adventurer, a tinkerer, and a mechanical engineer. Growing up in Seattle, I spent much of my time hiking, biking, climbing, and skiing, developing a passion for the outdoors. I've since added another item to my list of passions: engineering.  I love a challenge and am always striving to broaden my horizons. While I may be a fun-loving adventurer, I am also a hard-working engineer with a passion for learning. This website is meant to serve as a showcase for my work, engineering and otherwise. Enjoy! 

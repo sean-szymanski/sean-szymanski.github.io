@@ -28,7 +28,8 @@ Sean edits all text and photos in `content/`, never layout code. `content/HOW-TO
 ## Design decisions
 - Header #2c2c2c, name in Lulo Clean #fa9d11, tagline "adventurer | athlete | engineer". Menu: Portfolio (Resume, Detailed portfolio), Passions (Adventure, Photography, Tinkering), About, Contact; collapses at 820px.
 - Footer #2c2c2c, orange top border, right-aligned name + italic "Mechanical Engineer".
-- Landing: no header/footer, hero photo with name, tagline, bio, Professional/Personal buttons. Phones (≤820px): photo `object-position: 78% 15%` (index.astro) to keep Sean in frame; text overlaps him (portrait photo for phones was suggested, not decided).
+- Landing: no header/footer, hero photo with name, tagline, bio, Professional/Personal buttons. Phones (≤820px) show a separate photo: any file in content/home/ starting with "phone" (currently phone.jpg, mountain bike), via `<picture>` in index.astro; tagline shrinks to one line on phones (global.css).
+- Phones: side margin 2rem (`.wrap` media rule in global.css); Passions cards become raised boxes with arrow after heading (passions.astro, phone only).
 - Passions: three cards with photo + title only (card text keys in passions/text.txt left blank; `<p>` only renders if text). Intro blurb under the heading.
 - Adventure: bottom "More Adventures" grid section = left-to-right brick layout script in adventure.astro (MAX_COLUMNS/MIN_WIDTH/GAP), heading same size as page h1, orange underline, 6rem space above.
 - Tinkering: heading + full-width intro + one brick gallery (script in tinkering.astro), white behind transparent images, 8rem below gallery. Photography also has 8rem below gallery.
@@ -38,7 +39,7 @@ Sean edits all text and photos in `content/`, never layout code. `content/HOW-TO
 - Photography: single gallery, photos directly in `content/photography/`, caption = file name minus number and extension ("0010 Aoraki.jpg" → "Aoraki"); blurb from photography/text.txt. Page-specific styles live in a `<style is:global>` block in photography/index.astro (not global.css): dark background, orange line under header, centered all-caps hover caption, shortest-column tile layout script (MAX_COLUMNS / MIN_WIDTH / GAP), lightbox viewer.
 
 ## Still open
-Replace placeholder images and resume image/PDFs; mobile pass in progress (home done, other pages next; Sean checks with browser phone view F12 → Ctrl+Shift+M); typos found in portfolio.txt lines 42, 56, 66 (offered, not fixed); decide landing hero text alignment; large photo files slow builds (see Current Problems.txt).
+Replace placeholder images and resume image/PDFs; first mobile pass done 2026-12-18 (Sean checks with browser phone view F12 → Ctrl+Shift+M; may revisit landing phone photo: face can sit behind the text); landing hero text alignment is fine as is (decided 2026-12-18); large photo/video files and leftover spelling items (see Current Problems.txt).
 SEO items are listed in `To Do.txt`.
 
 ## Publishing (status as of 2026-12-18)
@@ -46,7 +47,7 @@ SEO items are listed in `To Do.txt`.
 - Every push to `main` builds and deploys via `.github/workflows/deploy.yml` (withastro/action@v3, `node-version: 24`; Astro needs Node >=22.23).
 - Pages Source = GitHub Actions. Node 24 build works; site is live at https://sean-szymanski.com with Enforce HTTPS on.
 - Domain sean-szymanski.com bought at Cloudflare. DNS: 4 A records on `@` → 185.199.108-111.153, CNAME `www` → sean-szymanski.github.io, all "DNS only" (grey cloud), plus Google's verification TXT record (keep it). Custom domain set in repo Settings → Pages (no CNAME file needed with Actions).
-- `site` in astro.config.mjs (line 11) is now https://sean-szymanski.com: changed locally, NOT committed/pushed yet (Sean is batching changes). Many other local edits since the last push (Design→Tinkering rename with /design redirect, gallery/layout changes, mobile fixes); all uncommitted.
+- 2026-12-18: all local work (site address https://sean-szymanski.com in astro.config.mjs line 11, Design→Tinkering rename with /design redirect, gallery/layout changes, mobile pass) committed as 9cec83d and pushed. Sean prefers batching changes into infrequent pushes.
 - Google Search Console: Domain property verified (auto via Cloudflare), was "processing" on 2026-12-18.
-- Next: SEO pieces from To Do.txt (sitemap via @astrojs/sitemap needs npm install approval, robots.txt, Person JSON-LD, canonical tags, Open Graph previews), waiting on Sean's profile links, job title, preview photo. After push: submit sitemap in Search Console.
+- SEO added 2026-12-18, not yet pushed (no npm install): `src/pages/sitemap.xml.ts` (auto-lists src/pages, trailing-slash URLs), `public/robots.txt`, and in Base.astro: canonical, Open Graph/Twitter tags (preview = home hero resized to 1200px jpg), Person JSON-LD on home page only (name from home, jobTitle/location from contact/text.txt, sameAs from "Profiles:" line in content/home/text.txt). Build-tested OK 2026-12-19. After push: submit sitemap in Search Console.
 - No `gh` CLI installed; GitHub's public API works for checking workflow runs (job logs need Sean to screenshot them).

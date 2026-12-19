@@ -141,13 +141,13 @@ Summary: I spent 8 months of nights and weekends converting a Ram Promaster into
 
 #### Overview
 
-After seeing the number of adventure vehicles in use across the country, my partner and I decided that we would like to spend some time off work travelling the country and pursuing our passions outside of engineering. Naturally, as an engineer, I determined that converting a vehicle of my own would be a rewarding and fun path.
+After seeing the number of adventure vehicles in use across the country, my partner and I decided that we would like to spend some time off work traveling the country and pursuing our passions outside of engineering. Naturally, as an engineer, I determined that converting a vehicle of my own would be a rewarding and fun path.
 
 Over the course of 8 months, I designed and built out a Ram Promaster to meet our travel needs. As a mechanical engineer, I obviously had a base of design skills before this project, but did not have extensive hands-on experience in this space, making this a true challenge. I was determined to produce the best vehicle.
 
 I used CAD to create an initial sketch of the vehicle and started working from there. Acting as a YouTube apprentice, I ticked steps off one at a time, slowly improving in quality as I went. After months of work (and some blood, sweat, and tears), my vision was complete and we now have a functional van capable of taking us on adventures across the country. 
 
-We lived in the van for 6 months, travelling across the US and Canada, adventuring wherever we went. This project was one of the most rewarding I've ever worked on and has truly made me a more fully complete engineer. 
+We lived in the van for 6 months, traveling across the US and Canada, adventuring wherever we went. This project was one of the most rewarding I've ever worked on and has truly made me a more fully complete engineer. 
 
 
 === other / 001-formula-sae

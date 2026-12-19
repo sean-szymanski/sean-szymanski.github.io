@@ -12,3 +12,7 @@ CURRENT PROBLEMS (to address later)
      in content/ (quality stays great on screen), and remove duplicates
      (e.g. "IMG_1578 2.JPG" looks like a copy of "IMG_1578.JPG").
    - Same applies to large photos in other folders (portfolio, adventure, etc.).
+
+2. Large video files - DONE 2026-12-19 (Sean deleted one big video and shrank the other 3)
+   - For new videos: shrink/trim before saving (e.g. 1080p, shorter clips).
+   - Keep new iPhone videos in "Most Compatible" format (Settings > Camera > Formats).

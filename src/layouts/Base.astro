@@ -4,6 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { link } from '../lib/url';
 import luloUrl from '../assets/fonts/LuloClean.otf?url';
+import { getImage } from 'astro:assets';
+import { doc, images } from '../lib/content';
 const {
   title,
   description = 'Personal and professional website for Sean Szymanski, a mechanical engineer, athlete, and photographer from Seattle, WA.',
@@ -12,6 +14,26 @@ const {
   hideFooter = false,
 } = Astro.props;
 const fullTitle = title ? `${title} | Sean Szymanski` : 'Sean Szymanski | Mechanical Engineer';
+
+// SEO: official page address, link-preview photo, and "who is Sean" info for Google.
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/';
+const canonical = new URL(path, Astro.site).href;
+const home = doc('home');
+const contact = doc('contact');
+// Link-preview photo = the computer hero photo in content/home (not the "phone" one).
+const heroPic = images('home').find((i) => !i.name.toLowerCase().startsWith('phone'));
+const preview = heroPic && (await getImage({ src: heroPic.data, width: 1200, format: 'jpg' }));
+const previewUrl = preview && new URL(preview.src, Astro.site).href;
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: home?.meta.name ?? 'Sean Szymanski',
+  url: new URL('/', Astro.site).href,
+  jobTitle: contact?.meta.position,
+  homeLocation: contact?.meta.location && { '@type': 'Place', name: contact.meta.location },
+  image: previewUrl,
+  sameAs: (home?.meta.profiles ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -20,6 +42,15 @@ const fullTitle = title ? `${title} | Sean Szymanski` : 'Sean Szymanski | Mechan
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sean Szymanski" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {previewUrl && <meta property="og:image" content={previewUrl} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {path === '/' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
     <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
      <link rel="preload" href={luloUrl} as="font" type="font/otf" crossorigin />
   </head>
