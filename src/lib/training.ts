@@ -77,6 +77,36 @@ function crosshair(box: HTMLElement, root: SVGElement, n: number, xAt: (i: numbe
   };
 }
 
+function stat(label: string, value: string, note = '') {
+  const div = document.createElement('div');
+  for (const [tag, cls, text] of [['dt', '', label], ['dd', 'n', value], ['dd', 'v', note]]) {
+    if (!text) continue;
+    const e = document.createElement(tag);
+    e.className = cls;
+    e.textContent = text;
+    div.append(e);
+  }
+  return div;
+}
+
+function table(id: string, head: string[], rows: string[][]) {
+  const t = $(id) as HTMLTableElement;
+  t.replaceChildren();
+  const row = (cells: string[], parent: HTMLElement, top = false) => {
+    const tr = document.createElement('tr');
+    cells.forEach((c, i) => {
+      const e = document.createElement(top || i === 0 ? 'th' : 'td');
+      if (e.tagName === 'TH') e.setAttribute('scope', top ? 'col' : 'row');
+      e.textContent = c;
+      tr.append(e);
+    });
+    parent.append(tr);
+  };
+  row(head, t.createTHead(), true);
+  const body = t.createTBody();
+  rows.forEach((r) => row(r, body));
+}
+
 export function start() {
   const data: S[] = (JSON.parse($('t-data').textContent!) as [string, string, number, number, number, number][])
     .map(([date, sport, mi, ft, min, out]) => ({ date, day: dayOf(date), sport, mi, ft, min, out }));
@@ -121,13 +151,79 @@ export function start() {
       ['days active', days],
       ['weeks in a row, at best', longestStreak],
     ];
-    $('t-stats').replaceChildren(...items.map(([label, f]) => {
-      const div = document.createElement('div');
-      const add = (tag: string, cls: string, text: string) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; div.append(e); };
-      add('dt', '', label);
-      add('dd', 'n', num(f(l)));
-      if (prev) add('dd', 'v', `${num(f(prev))} in ${(pick as number) - 1}`);
-      return div;
+    $('t-stats').replaceChildren(...items.map(([label, f]) => stat(label, num(f(l)), prev ? `${num(f(prev))} in ${(pick as number) - 1}` : '')));
+  }
+
+  function drawMore(l: S[]) {
+    const by = (key: (s: S) => number, val: (s: S) => number) => {
+      const m = new Map<number, number>();
+      for (const s of l) m.set(key(s), (m.get(key(s)) ?? 0) + val(s));
+      return m;
+    };
+    const top = (m: Map<number, number>) => [...m].reduce((a, b) => (b[1] > a[1] ? b : a));
+    const [hw, hv] = top(by((s) => weekOf(s.day), (s) => s.min / 60));
+    const [fw, fv] = top(by((s) => weekOf(s.day), (s) => s.ft));
+    // Eddington number: the biggest E where at least E days had E or more miles of riding.
+    const rides = [...by((s) => s.day, (s) => (s.sport === 'road' || s.sport === 'mtb' ? s.mi : 0)).values()].sort((a, b) => b - a);
+    let e = 0;
+    while (rides[e] >= e + 1) e++;
+    const big = [...by((s) => s.day, (s) => s.ft).values()].filter((v) => v >= 1000).length;
+    const week = (w: number) => `week of ${nice(w * 7 - 3)}`;
+    $('t-more').replaceChildren(
+      stat('hours in the biggest week', hv.toFixed(1), week(hw)),
+      stat('feet in the hilliest week', num(fv), week(fw)),
+      stat('days with 1,000+ ft climbed', num(big), `${Math.round((100 * big) / days(l))}% of active days`),
+      stat('cycling Eddington number', String(e), `rode ${e}+ miles on ${e} days`),
+    );
+  }
+
+  /** Fatigue and fitness: running averages of training hours that fade over 7 and 42 days, in hours per week. */
+  const loads = (() => {
+    const first = data[0].day, per = new Array(last - first + 1).fill(0);
+    for (const s of data) per[s.day - first] += (s.min / 60) * 7;
+    let fat = 0, fit = 0;
+    const list = per.map((h) => {
+      fat += (h - fat) * (1 - Math.exp(-1 / 7));
+      fit += (h - fit) * (1 - Math.exp(-1 / 42));
+      return { fat, fit };
+    });
+    return (d: number) => list[d - first];
+  })();
+  const stateOf = (r: number) => (r < .8 ? 'Fresh' : r <= 1.3 ? 'Steady' : r <= 1.5 ? 'Loaded' : 'Overreaching');
+
+  function drawFatigue() {
+    const [ra, rb] = range(), a = Math.max(ra, data[0].day), end = Math.min(rb, last);
+    const now = loads(end), pct = (d: number) => Math.round((100 * loads(d).fat) / loads(d).fit);
+    $('fat-state').textContent = stateOf(now.fat / now.fit);
+    $('fat-why').textContent = `Fatigue was ${pct(end)}% of fitness on ${nice(end)}.`;
+
+    const box = $('c-fat'), H = 230, top = 12, base = H - 24, left = 30;
+    const { w, root } = canvas(box, H);
+    const n = end - a + 1, max = Math.max(...Array.from({ length: n }, (_, i) => Math.max(loads(a + i).fat, loads(a + i).fit))) * 1.05;
+    const x = (d: number) => left + ((d - ra) / (rb - ra)) * (w - left - 6), y = (v: number) => base - (v / max) * (base - top);
+    for (let v = 0; v <= max; v += 10) {
+      svg('line', { class: 'grid', x1: left, x2: w, y1: y(v), y2: y(v) }, root);
+      svg('text', { x: left - 8, y: y(v) + 4, 'text-anchor': 'end' }, root, String(v));
+    }
+    dateAxis(root, x, H - 6, w);
+    for (const [k, c] of [['fit', css('soft')], ['fat', gold]] as const) {
+      svg('polyline', { points: Array.from({ length: n }, (_, i) => `${x(a + i).toFixed(1)},${y(loads(a + i)[k]).toFixed(1)}`).join(' '), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round' }, root);
+      svg('circle', { cx: x(end), cy: y(now[k]), r: 4, fill: c, stroke: '#1f2022', 'stroke-width': 2 }, root);
+    }
+    crosshair(box, root, n, (i) => x(a + i), top, base, (i, px, py) => {
+      const v = loads(a + i);
+      tip(px, py, nice(a + i), [{ value: `${v.fat.toFixed(1)} h`, label: 'fatigue', color: gold }, { value: `${v.fit.toFixed(1)} h`, label: 'fitness', color: css('soft') }, { value: `${pct(a + i)}%`, label: stateOf(v.fat / v.fit).toLowerCase() }]);
+    });
+
+    const hours = (from: number, to: number, sport?: string) => sum(data.filter((s) => s.day >= from && s.day <= to && (!sport || s.sport === sport)), 'min') / 60;
+    const w1 = weekOf(end);
+    table('t-weeks', ['Week of', 'Hours', 'Fatigue', 'Fitness', 'Ratio', 'State'], Array.from({ length: 8 }, (_, i) => {
+      const mon = (w1 - i) * 7 - 3, sun = Math.min(mon + 6, end), v = loads(sun);
+      return [nice(mon, false), hours(mon, sun).toFixed(1), v.fat.toFixed(1), v.fit.toFixed(1), `${pct(sun)}%`, stateOf(v.fat / v.fit)];
+    }));
+    table('t-load', ['Hours by sport', 'Last 7 days', 'Usual week', 'Change'], [undefined, ...LANES].map((s) => {
+      const recent = hours(end - 6, end, s), usual = hours(end - 48, end - 7, s) / 6, diff = recent - usual;
+      return [s ? NAMES[s] : 'All', recent.toFixed(1), usual.toFixed(1), Math.abs(diff) < .05 ? '0.0' : `${diff > 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}`];
     }));
   }
 
@@ -299,26 +395,17 @@ export function start() {
   }
 
   function drawTable(l: S[]) {
-    const t = $('t-monthly') as HTMLTableElement;
-    t.replaceChildren();
-    const row = (cells: string[], parent: HTMLElement, head = false) => {
-      const tr = document.createElement('tr');
-      cells.forEach((c, i) => { const e = document.createElement(head || i === 0 ? 'th' : 'td'); e.scope = head ? 'col' : 'row'; e.textContent = c; if (!(head || i === 0)) e.removeAttribute('scope'); tr.append(e); });
-      parent.append(tr);
-    };
-    row([pick === 'all' ? 'Year' : `${pick}`, 'Sessions', 'Hours', 'Miles', 'Feet', ...LANES.map((s) => `${NAMES[s]}, h`)], t.createTHead(), true);
-    const body = t.createTBody();
     const keys = pick === 'all' ? years.map(String) : MONTHS.map((_, i) => `${pick}-${String(i + 1).padStart(2, '0')}`);
-    keys.forEach((k, i) => {
+    table('t-monthly', [pick === 'all' ? 'Year' : `${pick}`, 'Sessions', 'Hours', 'Miles', 'Feet', ...LANES.map((s) => `${NAMES[s]}, h`)], keys.map((k, i) => {
       const m = l.filter((s) => s.date.startsWith(k));
-      row([pick === 'all' ? k : MONTHS[i], num(m.length), num(sum(m, 'min') / 60), num(sum(m, 'mi')), num(sum(m, 'ft')), ...LANES.map((s) => num(sum(m.filter((q) => q.sport === s), 'min') / 60))], body);
-    });
+      return [pick === 'all' ? k : MONTHS[i], num(m.length), num(sum(m, 'min') / 60), num(sum(m, 'mi')), num(sum(m, 'ft')), ...LANES.map((s) => num(sum(m.filter((q) => q.sport === s), 'min') / 60))];
+    }));
   }
 
   function draw() {
     const l = picked();
     hideTip();
-    drawHead(l); drawRidge(l); drawLanes(l); drawSports(l); drawCalendar(l); showLatest(); drawRace(); drawTable(l);
+    drawHead(l); drawMore(l); drawFatigue(); drawRidge(l); drawLanes(l); drawSports(l); drawCalendar(l); showLatest(); drawRace(); drawTable(l);
     document.querySelectorAll<HTMLButtonElement>('#t-years button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === String(pick))));
   }
 

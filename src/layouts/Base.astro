@@ -51,7 +51,7 @@ const person = {
     {previewUrl && <meta property="og:image" content={previewUrl} />}
     <meta name="twitter:card" content="summary_large_image" />
     {path === '/' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
-    <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={link('/favicon.svg?v=2')} type="image/svg+xml" />
      <link rel="preload" href={luloUrl} as="font" type="font/otf" crossorigin />
   </head>
   <body>

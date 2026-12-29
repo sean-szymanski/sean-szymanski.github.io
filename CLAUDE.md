@@ -39,15 +39,15 @@ Sean edits all text and photos in `content/`, never layout code. `content/HOW-TO
 - Photography: single gallery, photos directly in `content/photography/`, caption = file name minus number and extension ("0010 Aoraki.jpg" → "Aoraki"); blurb from photography/text.txt. Page-specific styles live in a `<style is:global>` block in photography/index.astro (not global.css): dark background, orange line under header, centered all-caps hover caption, shortest-column tile layout script (MAX_COLUMNS / MIN_WIDTH / GAP), lightbox viewer.
 
 ## Still open
-Replace placeholder images and resume image/PDFs; first mobile pass done 2026-12-18 (Sean checks with browser phone view F12 → Ctrl+Shift+M; may revisit landing phone photo: face can sit behind the text); landing hero text alignment is fine as is (decided 2026-12-18); large photo/video files and leftover spelling items (see Current Problems.txt).
-SEO items are listed in `To Do.txt`.
+Replace placeholder images and resume image/PDFs; first mobile pass done 2026-12-18 (Sean checks with browser phone view F12 → Ctrl+Shift+M; may revisit landing phone photo: face can sit behind the text); landing hero text alignment is fine as is (decided 2026-12-18); videos shrunk and spelling fixed 2026-12-19; optional photo shrinking, font license and Odysseus cover photo are in To Do.txt / Current Problems.txt.
+SEO is done (see `To Do.txt`); next for Sean: check Search Console in a few days, replace resume/portfolio placeholders in the next version.
 
-## Publishing (status as of 2026-12-18)
+## Publishing (status as of 2026-12-19)
 - Repo: github.com/sean-szymanski/sean-szymanski.github.io (public, branch `main`). Local folder is a Git repo with `origin` set; commits use sean-szymanski@users.noreply.github.com (repo-local config). Pushing = Sean's approval each time.
 - Every push to `main` builds and deploys via `.github/workflows/deploy.yml` (withastro/action@v3, `node-version: 24`; Astro needs Node >=22.23).
 - Pages Source = GitHub Actions. Node 24 build works; site is live at https://sean-szymanski.com with Enforce HTTPS on.
 - Domain sean-szymanski.com bought at Cloudflare. DNS: 4 A records on `@` → 185.199.108-111.153, CNAME `www` → sean-szymanski.github.io, all "DNS only" (grey cloud), plus Google's verification TXT record (keep it). Custom domain set in repo Settings → Pages (no CNAME file needed with Actions).
 - 2026-12-18: all local work (site address https://sean-szymanski.com in astro.config.mjs line 11, Design→Tinkering rename with /design redirect, gallery/layout changes, mobile pass) committed as 9cec83d and pushed. Sean prefers batching changes into infrequent pushes.
-- Google Search Console: Domain property verified (auto via Cloudflare), was "processing" on 2026-12-18.
-- SEO added 2026-12-18, not yet pushed (no npm install): `src/pages/sitemap.xml.ts` (auto-lists src/pages, trailing-slash URLs), `public/robots.txt`, and in Base.astro: canonical, Open Graph/Twitter tags (preview = home hero resized to 1200px jpg), Person JSON-LD on home page only (name from home, jobTitle/location from contact/text.txt, sameAs from "Profiles:" line in content/home/text.txt). Build-tested OK 2026-12-19. After push: submit sitemap in Search Console.
+- Google Search Console: Domain property verified (auto via Cloudflare). Sitemap submitted 2026-12-19 (Domain property needs the full URL https://sean-szymanski.com/sitemap.xml); home page already indexed, re-indexing requested. LinkedIn link preview checked OK.
+- SEO added and pushed 2026-12-19 as 2f164f3 (no npm install; deploy succeeded): `src/pages/sitemap.xml.ts` (auto-lists src/pages, trailing-slash URLs), `public/robots.txt`, and in Base.astro: canonical, Open Graph/Twitter tags (preview = home hero resized to 1200px jpg), Person JSON-LD on home page only (name from home, jobTitle/location from contact/text.txt, sameAs from "Profiles:" line in content/home/text.txt).
 - No `gh` CLI installed; GitHub's public API works for checking workflow runs (job logs need Sean to screenshot them).

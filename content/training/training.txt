@@ -4,16 +4,17 @@ Background photo: 1000 Aoraki.JPG
 
 === Notes
 August to October carried the year | Those three months held 215 of the 478 hours and more than half of all the climbing: 225,000 of 415,000 feet.
-Less running, much faster | Running was only a tenth of the training time in 2026, yet the 10K dropped from 42:28 to 36:17 and the mile went under five minutes.
+Less running, much faster | Running was only a tenth of the training time in 2026, yet the 10K came down to 36:17 and the mile went under five minutes.
 The road took over from the dirt | Road miles rose 55% on 2025 while mountain bike miles fell 44%. Total hours came down too, from 593 to 478.
-Closest round numbers for 2027 | A 17:00 5K is 14 seconds away and a 36:00 10K is 17. The 3:44 marathon was a split inside a 32-mile run, so a fresh one should be well under it.
+Closest round numbers for 2027 | A 36:00 10K is 17 seconds away and a 16:00 5K is 28. The 3:44 marathon was a split inside a 32-mile run, so a fresh one should be well under it.
 
 === Running bests: 2024, 2025, 2026
 Mile | 5:42 | 5:06 | 4:59
-5K | 19:23 | 17:14 | 17:25
-10K | 1:11:01 | 42:28 | 36:17
-Half marathon | - | 2:51:46 | 1:49:11
+5K | 19:23 | 16:28* | 17:25
+10K | ~39:48* | 42:28 | 36:17
+Half marathon | - | 2:06:11* | 1:49:11
 Marathon | - | 6:04:12 | 3:44:08
+* Times Strava missed. The 5K is Hagley parkrun, a 5K course the watch measured 22 meters short. The 2024 10K was a 9.75 km run, carried on to 10 km at the same pace. The 2025 half comes from the recorded track of a longer run.
 
 === Big days
 2025-11-08 | mtb | 247 miles on a mountain bike | 33,898 ft of climbing and 29 hours of pedaling, with one 20-minute nap in a ditch.

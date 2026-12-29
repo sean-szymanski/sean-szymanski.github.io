@@ -13,10 +13,12 @@ const block = (name: string) => {
 };
 const notes = block('notes').rows;
 const bests = block('running bests');
+const bestTimes = bests.rows.filter((r) => !r[0].startsWith('*'));
+const bestNote = bests.rows.find((r) => r[0].startsWith('*'))?.join(' | ');
 const bestYears = bests.head.split(':')[1]?.split(',').map((s) => s.trim()) ?? [];
 const bigDays = block('big days').rows;
 
-const secs = (t: string) => (/\d/.test(t) ? t.split(':').reduce((a, n) => a * 60 + Number(n), 0) : Infinity);
+const secs = (t: string) => (/\d/.test(t) ? t.replace(/[^\d:]/g, '').split(':').reduce((a, n) => a * 60 + Number(n), 0) : Infinity);
 const longDate = (s: string) => new Date(s + 'T00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
 
 // [date, sport, miles, feet, minutes, minutes out]
@@ -76,10 +78,26 @@ const cards = ['run', 'mtb', 'road', 'climb'];
         ))}
       </div>
 
+      <dl class="t-stats t-more" id="t-more"></dl>
+
       <section class="t-panel" aria-labelledby="cal-h">
         <h2 id="cal-h">Training days</h2>
         <p class="t-sub t-scale">Hours moving per day <span>less</span><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i><i class="q5"></i><span>more (5+)</span></p>
         <div class="t-scroll"><div class="t-chart" id="c-cal" role="img" aria-label="Calendar of hours trained each day"></div></div>
+      </section>
+
+      <section class="t-panel" aria-labelledby="fat-h">
+        <h2 id="fat-h">Fatigue</h2>
+        <p class="t-state"><strong id="fat-state"></strong> <span id="fat-why"></span></p>
+        <div class="t-fatigue">
+          <div>
+            <ul class="t-legend"><li><i style="background:var(--gold)"></i>Fatigue, about the last 7 days</li><li><i style="background:var(--soft)"></i>Fitness, about the last 6 weeks</li></ul>
+            <div class="t-chart" id="c-fat" tabindex="0" role="img" aria-label="Fatigue and fitness in hours per week. Use the left and right arrow keys to read each day."></div>
+          </div>
+          <div class="t-scroll"><table class="t-table" id="t-weeks"></table></div>
+          <div class="t-scroll"><table class="t-table" id="t-load"></table></div>
+        </div>
+        <p class="t-by">An estimate from training hours alone, in hours per week. It can't see how hard a session was, or sleep, or heart rate. Fatigue under 80% of fitness reads as fresh, 80 to 130% steady, 130 to 150% loaded, and above that overreaching.</p>
       </section>
 
       <div class="t-two">
@@ -101,13 +119,14 @@ const cards = ['run', 'mtb', 'road', 'climb'];
           <table class="t-table">
             <thead><tr><th scope="col">Distance</th>{bestYears.map((y) => <th scope="col">{y}</th>)}</tr></thead>
             <tbody>
-              {bests.rows.map(([name, ...t]) => {
+              {bestTimes.map(([name, ...t]) => {
                 const top = Math.min(...t.map(secs));
                 return <tr><th scope="row">{name}</th>{t.map((v) => <td class:list={{ best: secs(v) === top }}>{v === '-' ? '–' : v}</td>)}</tr>;
               })}
             </tbody>
           </table>
-          <p class="t-by">Strava's best efforts. These are the fastest stretch inside any run, not only races. All-time bests in orange.</p>
+          <p class="t-by">The fastest stretch inside any run, not only races, from Strava's best efforts. All-time bests in orange.</p>
+          {bestNote && <p class="t-by">{bestNote}</p>}
         </section>
         <section class="t-panel" aria-labelledby="days-h">
           <h2 id="days-h">Biggest days</h2>
@@ -187,6 +206,14 @@ const cards = ['run', 'mtb', 'road', 'climb'];
   .t-stats dd.n { order: 1; font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
   .t-stats dd.v { order: 3; color: var(--soft); font-size: .85rem; }
 
+  .t-more { grid-template-columns: repeat(4, 1fr); margin: 1.5rem 0 2.5rem; }
+  .t-state { font-size: 1.05rem; color: var(--soft); }
+  .training .t-state { margin: .5rem 0 1.25rem; }
+  .t-state strong { color: var(--gold); font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; margin-right: .4rem; }
+  .t-fatigue { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; }
+  .t-fatigue > * { min-width: 0; margin-top: 0; }
+  .t-fatigue > :first-child { grid-column: 1 / -1; }
+  .t-fatigue .t-chart { margin-top: 1rem; }
   .t-panel { background: var(--panel); border-radius: 12px; padding: 1.4rem 1.5rem 1.5rem; margin-bottom: 1.25rem; min-width: 0; }
   .t-sub { color: var(--soft); font-size: .92rem; }
   .t-panel > .t-chart, .t-scroll { margin-top: 1rem; }
@@ -228,6 +255,8 @@ const cards = ['run', 'mtb', 'road', 'climb'];
 
   @media (max-width: 960px) {
     .t-sports { grid-template-columns: 1fr 1fr; }
+    .t-more { grid-template-columns: 1fr 1fr; }
+    .t-fatigue { grid-template-columns: 1fr; }
     .t-two { grid-template-columns: 1fr; gap: 0; }
     .t-stats { grid-template-columns: repeat(3, 1fr); }
   }
@@ -240,5 +269,7 @@ const cards = ['run', 'mtb', 'road', 'climb'];
     .t-years button { padding: .4rem .75rem; }
     .t-head { min-height: 21rem; padding-top: 2rem; }
     .t-table { font-size: .88rem; }
+    .t-fatigue .t-table, .t-fatigue .t-table thead th { font-size: .8rem; }
+    .t-fatigue .t-table :is(th, td):not(:first-child) { padding-left: .4rem; }
   }
 </style>

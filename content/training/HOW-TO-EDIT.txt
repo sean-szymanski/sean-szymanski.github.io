@@ -5,6 +5,9 @@ training.txt   All the words: notes, running bests, big days, background photo.
                Background photo = the name of any photo in content/photography/.
                Sports for Big days: road, mtb, run, climb, hike, other (sets the dot color).
 
+               In Running bests, a line starting with * is the footnote under the table.
+               Times marked * were missed by Strava. Keep them when refreshing unless a faster time replaces them.
+
 sessions.csv   Every session: date, sport, miles, feet climbed, minutes moving, minutes out.
                The charts and totals are worked out from this file. You can add a line by hand.
 

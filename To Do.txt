@@ -2,10 +2,9 @@ TO DO
 =====
 
 Next:
-- Check the site on my computer (npm run dev), or ask Claude to run a build check
-- Push the SEO changes to GitHub (ask Claude)
-- After the push: submit sitemap.xml in Google Search Console (Sitemaps in the left menu)
-- After the push: test the link preview at linkedin.com/post-inspector
+- In a few days: check Google Search Console (search.google.com/search-console)
+  - Sitemaps: status should say "Success", 10 discovered pages
+  - Pages (left menu): more of the 10 pages should show as indexed over 1-2 weeks
 
 Next version:
 - Replace placeholder resume (image + PDFs) and portfolio images
@@ -15,10 +14,12 @@ Later:
 - Optional: shrink large photos (~3000 px long edge) so builds/pushes are faster
 - Fix Odysseus cover photo
 
-SEO (show up when people search my name):
+SEO (show up when people search my name) - ALL DONE:
 - DONE (pushed 2026-12-18): Switch site address in astro.config.mjs (line 11) to https://sean-szymanski.com
 - DONE: Google Search Console set up for sean-szymanski.com (verified automatically via Cloudflare; keep its TXT record)
 - DONE (2026-12-19): website added to LinkedIn and GitHub (no other profiles to add)
-- DONE (not pushed yet, 2026-12-18): sitemap, robots.txt, "person" info, official-address tags, link previews
+- DONE (pushed 2026-12-19): sitemap, robots.txt, "person" info, official-address tags, link previews
   More profile links go on the "Profiles:" line in content/home/text.txt (line 3), separated by commas.
   Job title comes from "Position:" in content/contact/text.txt. Preview photo = landing hero photo.
+- DONE (2026-12-19): sitemap submitted in Search Console (full address https://sean-szymanski.com/sitemap.xml),
+  home page already on Google, "Request indexing" clicked, LinkedIn link preview checked and looks good

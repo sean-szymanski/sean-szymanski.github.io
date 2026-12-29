@@ -20,7 +20,7 @@ const perRow = slideshow ? 0 : Number(rows) || 0;
   {perRow > 0 && !solo && (
     <div class="story-photos tiles" style={`grid-template-columns: repeat(${perRow}, 1fr)`}>
       {photos.map((p: any) => p.kind === 'video'
-        ? <video src={p.url} controls playsinline preload="metadata" />
+        ? <video src={p.url + "#t=0.001"} controls playsinline preload="metadata" />
         : <Image src={p.data} alt={title ?? ''} widths={[300, 600]} sizes="(min-width: 820px) 20vw, 50vw" />
       )}
     </div>
@@ -28,7 +28,7 @@ const perRow = slideshow ? 0 : Number(rows) || 0;
   {perRow === 0 && !solo && (
     <div class:list={['story-photos', slideshow ? 'slides' : grid ? 'mosaic' : `n${Math.min(photos.length, 4)}`]}>
       {photos.map((p: any, i: number) => p.kind === 'video'
-        ? <video src={p.url} controls playsinline preload="metadata" hidden={slideshow && i > 0} />
+        ? <video src={p.url + "#t=0.001"} controls playsinline preload="metadata" hidden={slideshow && i > 0} />
         : <Image src={p.data} alt={title ?? ''} widths={[400, 800, 1400]} sizes={slideshow ? '(min-width: 820px) 50vw, 100vw' : grid ? '(min-width: 820px) 25vw, 50vw' : '(min-width: 820px) 45vw, 100vw'} hidden={slideshow && i > 0} />
       )}
       {slideshow && (
