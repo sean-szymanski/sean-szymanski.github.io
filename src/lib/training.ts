@@ -211,11 +211,6 @@ export function start() {
     });
 
     const hours = (from: number, to: number, sport?: string) => sum(data.filter((s) => s.day >= from && s.day <= to && (!sport || s.sport === sport)), 'min') / 60;
-    const w1 = weekOf(end);
-    table('t-weeks', ['Week of', 'Hours', 'Fatigue', 'Fitness', 'Ratio', 'State'], Array.from({ length: 8 }, (_, i) => {
-      const mon = (w1 - i) * 7 - 3, sun = Math.min(mon + 6, end), v = loads(sun);
-      return [nice(mon, false), hours(mon, sun).toFixed(1), v.fat.toFixed(1), v.fit.toFixed(1), `${pct(sun)}%`, stateOf(v.fat / v.fit)];
-    }));
     table('t-load', ['Hours by sport', 'Last 7 days', 'Usual week', 'Change'], [undefined, ...LANES].map((s) => {
       const recent = hours(end - 6, end, s), usual = hours(end - 48, end - 7, s) / 6, diff = recent - usual;
       return [s ? NAMES[s] : 'All', recent.toFixed(1), usual.toFixed(1), Math.abs(diff) < .05 ? '0.0' : `${diff > 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}`];
@@ -397,10 +392,52 @@ export function start() {
     }));
   }
 
+  /** Flat runs, each turned into an estimated pace at one fixed heart rate. Always shows every year. */
+  function drawHeart() {
+    const HR = 150;        // the heart rate all runs are compared at
+    const PER_MPH = 14.4;  // beats per minute added by each extra mph, fitted from these runs
+    const runs = (JSON.parse($('t-hr').textContent!) as [string, number, number, number][]).map(([date, mi, pace, hr]) => ({ day: dayOf(date), mi, pace, hr, est: 3600 / (3600 / pace + (HR - hr) / PER_MPH) }));
+    const mmss = (s: number) => { const r = Math.round(s); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
+
+    // Trend: nearby runs averaged, counting less the further away they are (about a month). Needs 4+ runs with no gap over 75 days.
+    const groups: (typeof runs)[] = [];
+    runs.forEach((r, i) => { if (i && r.day - runs[i - 1].day <= 75) groups[groups.length - 1].push(r); else groups.push([r]); });
+    const trends = groups.filter((g) => g.length >= 4).map((g) => Array.from({ length: g[g.length - 1].day - g[0].day + 1 }, (_, i) => {
+      let t = 0, n = 0;
+      for (const r of g) { const k = Math.exp(-(((r.day - g[0].day - i) / 30) ** 2) / 2); t += k * r.est; n += k; }
+      return { day: g[0].day + i, est: t / n };
+    }));
+    const line = trends.flat(), now = line[line.length - 1], best = line.reduce((a, b) => (b.est < a.est ? b : a));
+    const month = (d: number) => new Date(d * DAY).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+    $('hr-now').textContent = `${mmss(now.est)} a mile`;
+    $('hr-why').textContent = `at ${HR} beats per minute in ${month(now.day)}. The trend was quickest in ${month(best.day)}, at ${mmss(best.est)}.`;
+
+    const box = $('c-hr'), H = 280, top = 14, base = H - 26, left = 40;
+    const { w, root } = canvas(box, H);
+    const a = runs[0].day - 20, b = runs[runs.length - 1].day + 20;
+    const lo = Math.floor(Math.min(...runs.map((r) => r.est)) / 30) * 30, hi = Math.ceil(Math.max(...runs.map((r) => r.est)) / 30) * 30;
+    const x = (d: number) => left + ((d - a) / (b - a)) * (w - left - 6), y = (s: number) => top + ((s - lo) / (hi - lo)) * (base - top);
+    for (let s = lo; s <= hi; s += 30) {
+      svg('line', { class: 'grid', x1: left, x2: w, y1: y(s), y2: y(s) }, root);
+      svg('text', { x: left - 8, y: y(s) + 4, 'text-anchor': 'end' }, root, mmss(s));
+    }
+    for (let yr = new Date(a * DAY).getUTCFullYear() + 1; dayOf(`${yr}-01-01`) < b; yr++) {
+      const d = x(dayOf(`${yr}-01-01`));
+      svg('line', { class: 'grid', x1: d, x2: d, y1: top, y2: H - 4 }, root);
+      if (d + 45 < w) svg('text', { x: d + 5, y: H - 6 }, root, String(yr));
+    }
+    for (const r of runs) svg('circle', { cx: x(r.day), cy: y(r.est), r: 4.5, fill: css('run'), stroke: '#1f2022', 'stroke-width': 1.5 }, root);
+    for (const t of trends) svg('polyline', { points: t.map((p) => `${x(p.day).toFixed(1)},${y(p.est).toFixed(1)}`).join(' '), fill: 'none', stroke: gold, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, root);
+    crosshair(box, root, runs.length, (i) => x(runs[i].day), top, base, (i, px, py) => {
+      const r = runs[i];
+      tip(px, py, nice(r.day), [{ value: mmss(r.est), label: `a mile at ${HR} bpm (estimate)`, color: css('run') }, { value: mmss(r.pace), label: 'a mile, actual' }, { value: String(r.hr), label: 'bpm average' }, { value: r.mi.toFixed(1), label: 'miles' }]);
+    });
+  }
+
   function draw() {
     const l = picked();
     hideTip();
-    drawHead(l); drawMore(l); drawFatigue(); drawRidge(l); drawLanes(l); drawSports(l); drawCalendar(l); showLatest(); drawRace(); drawTable(l);
+    drawHead(l); drawMore(l); drawFatigue(); drawRidge(l); drawLanes(l); drawSports(l); drawCalendar(l); showLatest(); drawRace(); drawHeart(); drawTable(l);
     document.querySelectorAll<HTMLButtonElement>('#t-years button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === String(pick))));
   }
 

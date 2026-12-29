@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { doc, imageNamed } from '../lib/content';
 import csv from '../../content/training/sessions.csv?raw';
+import hrCsv from '../../content/training/heart-rate.csv?raw';
 
 const d = doc('training', 'training.txt')!;
 const block = (name: string) => {
@@ -27,6 +28,11 @@ const sessions = csv.trim().split(/\r?\n/).slice(1).map((l) => {
   return [date, sport, ...n.map(Number)];
 });
 const json = JSON.stringify(sessions);
+// [date, miles, pace in seconds per mile, average heart rate]
+const flatRuns = JSON.stringify(hrCsv.trim().split(/\r?\n/).slice(1).map((l) => {
+  const [date, mi, pace, hr] = l.split(',');
+  return [date, Number(mi), secs(pace), Number(hr)];
+}));
 
 const photo = imageNamed('photography', d.meta.backgroundphoto);
 const bg = photo && (await getImage({ src: photo.data, width: 2000, format: 'webp', quality: 70 }));
@@ -85,20 +91,6 @@ const cards = ['run', 'mtb', 'road', 'climb'];
         <div class="t-scroll"><div class="t-chart" id="c-cal" role="img" aria-label="Calendar of hours trained each day"></div></div>
       </section>
 
-      <section class="t-panel" aria-labelledby="fat-h">
-        <h2 id="fat-h">Fatigue</h2>
-        <p class="t-state"><strong id="fat-state"></strong> <span id="fat-why"></span></p>
-        <div class="t-fatigue">
-          <div>
-            <ul class="t-legend"><li><i style="background:var(--gold)"></i>Fatigue, about the last 7 days</li><li><i style="background:var(--soft)"></i>Fitness, about the last 6 weeks</li></ul>
-            <div class="t-chart" id="c-fat" tabindex="0" role="img" aria-label="Fatigue and fitness in hours per week. Use the left and right arrow keys to read each day."></div>
-          </div>
-          <div class="t-scroll"><table class="t-table" id="t-weeks"></table></div>
-          <div class="t-scroll"><table class="t-table" id="t-load"></table></div>
-        </div>
-        <p class="t-by">An estimate from training hours alone, in hours per week. It can't see how hard a session was, or sleep, or heart rate. Fatigue under 80% of fitness reads as fresh, 80 to 130% steady, 130 to 150% loaded, and above that overreaching.</p>
-      </section>
-
       <div class="t-two">
         <section class="t-panel" aria-labelledby="race-h">
           <h2 id="race-h">Year against year</h2>
@@ -137,6 +129,27 @@ const cards = ['run', 'mtb', 'road', 'climb'];
         </section>
       </div>
 
+      <section class="t-panel" aria-labelledby="fat-h">
+        <h2 id="fat-h">Fatigue</h2>
+        <p class="t-state"><strong id="fat-state"></strong> <span id="fat-why"></span></p>
+        <div class="t-fatigue">
+          <div>
+            <ul class="t-legend"><li><i style="background:var(--gold)"></i>Fatigue, about the last 7 days</li><li><i style="background:var(--soft)"></i>Fitness, about the last 6 weeks</li></ul>
+            <div class="t-chart" id="c-fat" tabindex="0" role="img" aria-label="Fatigue and fitness in hours per week. Use the left and right arrow keys to read each day."></div>
+          </div>
+          <div class="t-scroll"><table class="t-table" id="t-load"></table></div>
+        </div>
+        <p class="t-by">An estimate from training hours alone, in hours per week. It can't see how hard a session was, or sleep, or heart rate. Fatigue under 80% of fitness reads as fresh, 80 to 130% steady, 130 to 150% loaded, and above that overreaching.</p>
+      </section>
+
+      <section class="t-panel" aria-labelledby="hr-h">
+        <h2 id="hr-h">Pace at the same heart rate</h2>
+        <p class="t-state"><strong id="hr-now"></strong> <span id="hr-why"></span></p>
+        <ul class="t-legend"><li><i style="background:var(--run)"></i>One flat run</li><li><i style="background:var(--gold)"></i>Trend</li></ul>
+        <div class="t-chart" id="c-hr" tabindex="0" role="img" aria-label="Estimated pace at 150 beats per minute for each flat run, over time. Use the left and right arrow keys to read each run."></div>
+        <p class="t-by">Higher is fitter: more speed for the same effort. Each dot takes a run's real pace and average heart rate and estimates the pace at 150 beats per minute, using how the two have moved together across all of these runs. Expect a single dot to be off by 20 to 30 seconds. Heat, altitude, tired legs and hard intervals all push heart rate up, so a slower dot isn't always lost fitness. Covers road runs of 2.5 to 15 miles with under 50 ft of climbing per mile. The trend line stops where there are long gaps between runs.</p>
+      </section>
+
       <details class="t-panel t-details">
         <summary>Monthly table and how this is counted</summary>
         <div class="t-scroll"><table class="t-table" id="t-monthly"></table></div>
@@ -146,6 +159,7 @@ const cards = ['run', 'mtb', 'road', 'climb'];
     </div>
     <div class="t-tip" id="t-tip" hidden></div>
     <script type="application/json" id="t-data" set:html={json} />
+    <script type="application/json" id="t-hr" set:html={flatRuns} />
   </div>
 </Base>
 
@@ -208,9 +222,8 @@ const cards = ['run', 'mtb', 'road', 'climb'];
   .t-state { font-size: 1.05rem; color: var(--soft); }
   .training .t-state { margin: .5rem 0 1.25rem; }
   .t-state strong { color: var(--gold); font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; margin-right: .4rem; }
-  .t-fatigue { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; }
+  .t-fatigue { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem 2.5rem; }
   .t-fatigue > * { min-width: 0; margin-top: 0; }
-  .t-fatigue > :first-child { grid-column: 1 / -1; }
   .t-fatigue .t-chart { margin-top: 1rem; }
   .t-panel { background: var(--panel); border-radius: 12px; padding: 1.4rem 1.5rem 1.5rem; margin-bottom: 1.25rem; min-width: 0; }
   .t-sub { color: var(--soft); font-size: .92rem; }

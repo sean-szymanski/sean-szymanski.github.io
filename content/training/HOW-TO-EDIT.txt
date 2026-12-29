@@ -11,6 +11,9 @@ training.txt   All the words: notes, running bests, big days, background photo.
 sessions.csv   Every session: date, sport, miles, feet climbed, minutes moving, minutes out.
                The charts and totals are worked out from this file. You can add a line by hand.
 
+heart-rate.csv Flat runs with heart rate: date, miles, pace, average heart rate. Feeds the last graph.
+               Delete a line to drop a run from the graph.
+
 TO REFRESH FROM STRAVA
 Open Claude Code with the Strava connector on and say "refresh my training dashboard".
 It uses scripts/training-data.mjs, then updates the notes, bests and "Updated" date in training.txt.
