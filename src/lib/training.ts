@@ -163,17 +163,12 @@ export function start() {
     const top = (m: Map<number, number>) => [...m].reduce((a, b) => (b[1] > a[1] ? b : a));
     const [hw, hv] = top(by((s) => weekOf(s.day), (s) => s.min / 60));
     const [fw, fv] = top(by((s) => weekOf(s.day), (s) => s.ft));
-    // Eddington number: the biggest E where at least E days had E or more miles of riding.
-    const rides = [...by((s) => s.day, (s) => (s.sport === 'road' || s.sport === 'mtb' ? s.mi : 0)).values()].sort((a, b) => b - a);
-    let e = 0;
-    while (rides[e] >= e + 1) e++;
     const big = [...by((s) => s.day, (s) => s.ft).values()].filter((v) => v >= 1000).length;
     const week = (w: number) => `week of ${nice(w * 7 - 3)}`;
     $('t-more').replaceChildren(
       stat('hours in the biggest week', hv.toFixed(1), week(hw)),
       stat('feet in the hilliest week', num(fv), week(fw)),
       stat('days with 1,000+ ft climbed', num(big), `${Math.round((100 * big) / days(l))}% of active days`),
-      stat('cycling Eddington number', String(e), `rode ${e}+ miles on ${e} days`),
     );
   }
 

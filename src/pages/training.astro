@@ -206,7 +206,7 @@ const cards = ['run', 'mtb', 'road', 'climb'];
   .t-stats dd.n { order: 1; font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
   .t-stats dd.v { order: 3; color: var(--soft); font-size: .85rem; }
 
-  .t-more { grid-template-columns: repeat(4, 1fr); margin: 1.5rem 0 2.5rem; }
+  .t-more { grid-template-columns: repeat(3, 1fr); margin: 1.5rem 0 2.5rem; }
   .t-state { font-size: 1.05rem; color: var(--soft); }
   .training .t-state { margin: .5rem 0 1.25rem; }
   .t-state strong { color: var(--gold); font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; margin-right: .4rem; }
@@ -255,7 +255,6 @@ const cards = ['run', 'mtb', 'road', 'climb'];
 
   @media (max-width: 960px) {
     .t-sports { grid-template-columns: 1fr 1fr; }
-    .t-more { grid-template-columns: 1fr 1fr; }
     .t-fatigue { grid-template-columns: 1fr; }
     .t-two { grid-template-columns: 1fr; gap: 0; }
     .t-stats { grid-template-columns: repeat(3, 1fr); }
