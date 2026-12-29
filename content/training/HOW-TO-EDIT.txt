@@ -1,0 +1,13 @@
+TRAINING PAGE (sean-szymanski.com/training)
+
+training.txt   All the words: notes, running bests, big days, background photo.
+               One item per line, parts separated by " | ". Delete a line to remove that item.
+               Background photo = the name of any photo in content/photography/.
+               Sports for Big days: road, mtb, run, climb, hike, other (sets the dot color).
+
+sessions.csv   Every session: date, sport, miles, feet climbed, minutes moving, minutes out.
+               The charts and totals are worked out from this file. You can add a line by hand.
+
+TO REFRESH FROM STRAVA
+Open Claude Code with the Strava connector on and say "refresh my training dashboard".
+It uses scripts/training-data.mjs, then updates the notes, bests and "Updated" date in training.txt.

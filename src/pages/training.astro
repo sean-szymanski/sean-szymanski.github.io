@@ -1,0 +1,244 @@
+---
+// Training dashboard. Words: content/training/training.txt. Numbers: content/training/sessions.csv.
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { doc, imageNamed } from '../lib/content';
+import csv from '../../content/training/sessions.csv?raw';
+
+const d = doc('training', 'training.txt')!;
+const block = (name: string) => {
+  const b = d.body.split(/^=== /m).find((x) => x.toLowerCase().startsWith(name));
+  const [head = '', ...lines] = (b ?? '').split('\n');
+  return { head, rows: lines.filter((l) => l.trim()).map((l) => l.split('|').map((s) => s.trim())) };
+};
+const notes = block('notes').rows;
+const bests = block('running bests');
+const bestYears = bests.head.split(':')[1]?.split(',').map((s) => s.trim()) ?? [];
+const bigDays = block('big days').rows;
+
+const secs = (t: string) => (/\d/.test(t) ? t.split(':').reduce((a, n) => a * 60 + Number(n), 0) : Infinity);
+const longDate = (s: string) => new Date(s + 'T00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
+
+// [date, sport, miles, feet, minutes, minutes out]
+const sessions = csv.trim().split(/\r?\n/).slice(1).map((l) => {
+  const [date, sport, ...n] = l.split(',');
+  return [date, sport, ...n.map(Number)];
+});
+const json = JSON.stringify(sessions);
+
+const photo = imageNamed('photography', d.meta.backgroundphoto);
+const bg = photo && (await getImage({ src: photo.data, width: 2000, format: 'webp', quality: 70 }));
+const bgSmall = photo && (await getImage({ src: photo.data, width: 1000, format: 'webp', quality: 65 }));
+
+const sportNames: Record<string, string> = { road: 'Road bike', mtb: 'Mountain bike', run: 'Run', hike: 'Hike', climb: 'Climb', other: 'Ski and other' };
+const cards = ['run', 'mtb', 'road', 'climb'];
+---
+<Base title="Training" description="Sean Szymanski's training dashboard: running, mountain biking, road biking and climbing, by the numbers.">
+  <div class="training">
+    <div class="t-sky" aria-hidden="true">
+      {bg && bgSmall && <img src={bg.src} srcset={`${bgSmall.src} 1000w, ${bg.src} 2000w`} sizes="100vw" alt="" fetchpriority="high" />}
+    </div>
+
+    <div class="wrap">
+      <header class="t-head">
+        <h1>{d.meta.title}</h1>
+        <p class="t-lede"><span id="t-line1"></span> <em id="t-line2"></em></p>
+        <div class="t-years" id="t-years" role="group" aria-label="Choose a year"></div>
+      </header>
+
+      <section class="t-ridge" aria-labelledby="ridge-h">
+        <div class="t-titlerow">
+          <h2 id="ridge-h">Feet climbed each week</h2>
+          <ul class="t-legend">
+            {['road', 'mtb', 'run', 'hike'].map((s) => <li><i style={`background:var(--${s})`}></i>{sportNames[s]}</li>)}
+          </ul>
+        </div>
+        <div class="t-chart" id="c-ridge" tabindex="0" role="img" aria-label="Weekly climbing by sport, stacked. Use the left and right arrow keys to read each week."></div>
+      </section>
+
+      <dl class="t-stats" id="t-stats"></dl>
+      <noscript><p>The charts on this page need JavaScript turned on.</p></noscript>
+
+      <section class="t-panel" aria-labelledby="lanes-h">
+        <h2 id="lanes-h">Every session</h2>
+        <p class="t-sub">One dot per outing. Bigger dots took longer.</p>
+        <div class="t-chart" id="c-lanes" role="img" aria-label="Every session by date and sport. The table at the bottom of the page lists the monthly totals."></div>
+      </section>
+
+      <div class="t-sports" id="t-sports">
+        {cards.map((s) => (
+          <section class="t-panel" data-sport={s}>
+            <h2><i style={`background:var(--${s})`}></i>{sportNames[s]}</h2>
+            <p class="t-big"></p>
+            <p class="t-sub"></p>
+            <div class="t-chart"></div>
+          </section>
+        ))}
+      </div>
+
+      <section class="t-panel" aria-labelledby="cal-h">
+        <h2 id="cal-h">Training days</h2>
+        <p class="t-sub t-scale">Hours moving per day <span>less</span><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i><i class="q5"></i><span>more (5+)</span></p>
+        <div class="t-scroll"><div class="t-chart" id="c-cal" role="img" aria-label="Calendar of hours trained each day"></div></div>
+      </section>
+
+      <div class="t-two">
+        <section class="t-panel" aria-labelledby="race-h">
+          <h2 id="race-h">Year against year</h2>
+          <p class="t-sub">Hours moving, added up from January 1.</p>
+          <div class="t-chart" id="c-race" tabindex="0" role="img" aria-label="Running total of hours for each year. Use the left and right arrow keys to read each day."></div>
+        </section>
+        <section class="t-panel t-notes" aria-labelledby="notes-h">
+          <h2 id="notes-h">What stands out</h2>
+          {notes.map(([h, t]) => <><h3>{h}</h3><p>{t}</p></>)}
+          <p class="t-by">Written by Claude, an AI, from the Strava data through {longDate(d.meta.updated)}.</p>
+        </section>
+      </div>
+
+      <div class="t-two t-two-even">
+        <section class="t-panel" aria-labelledby="bests-h">
+          <h2 id="bests-h">Running bests by year</h2>
+          <table class="t-table">
+            <thead><tr><th scope="col">Distance</th>{bestYears.map((y) => <th scope="col">{y}</th>)}</tr></thead>
+            <tbody>
+              {bests.rows.map(([name, ...t]) => {
+                const top = Math.min(...t.map(secs));
+                return <tr><th scope="row">{name}</th>{t.map((v) => <td class:list={{ best: secs(v) === top }}>{v === '-' ? '–' : v}</td>)}</tr>;
+              })}
+            </tbody>
+          </table>
+          <p class="t-by">Strava's best efforts. These are the fastest stretch inside any run, not only races. All-time bests in orange.</p>
+        </section>
+        <section class="t-panel" aria-labelledby="days-h">
+          <h2 id="days-h">Biggest days</h2>
+          <ol class="t-days">
+            {bigDays.map(([date, sport, h, t]) => (
+              <li><i style={`background:var(--${sport})`}></i><div><h3>{h}</h3><p>{t}</p><time datetime={date}>{longDate(date)}</time></div></li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <details class="t-panel t-details">
+        <summary>Monthly table and how this is counted</summary>
+        <div class="t-scroll"><table class="t-table" id="t-monthly"></table></div>
+        <p>From Strava, updated {longDate(d.meta.updated)}. Hours are moving time. The Climb card and climbing dots show time out instead, because most of a climbing day is spent standing still. Overnight climbs are capped at 14 hours.</p>
+        <p>Feet climbed leaves out ski lifts, indoor rides, rock climbs and any track too steep to be real, since GPS gets those wrong. Miles leave out lift skiing and rock climbs. Outings recorded on two devices count once. Road bike includes gravel, commutes and indoor rides.</p>
+      </details>
+    </div>
+    <div class="t-tip" id="t-tip" hidden></div>
+    <script type="application/json" id="t-data" set:html={json} />
+  </div>
+</Base>
+
+<script>
+  import { start } from '../lib/training';
+  start();
+</script>
+
+<style is:global>
+  .training {
+    --bg: #18191b; --panel: #1f2022; --rule: #34363a; --text: #f3f1ee; --soft: #b3b1ad;
+    --gold: #fa9d11;                 /* site orange: headline, selected year, best times */
+    --road: #338ced; --mtb: #0aac23; --run: #e24d8b; --hike: #9887ef; --climb: #e76624; --other: #8a8d92;  /* sport colors */
+    position: relative; color: var(--text); padding-bottom: 5rem; overflow-x: clip;
+  }
+  html body:has(.training) { background: #18191b; }
+  .training h2 { font-size: 1.2rem; margin: 0; letter-spacing: 0; }
+  .training h3 { font-size: 1rem; margin: 0; letter-spacing: 0; }
+  .training p { margin: 0; }
+  .training :focus-visible { outline-color: var(--gold); }
+
+  .t-sky { position: absolute; inset: 0 0 auto; height: 46rem; z-index: 0; }   /* height = how far down the photo reaches */
+  .t-sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+  .t-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(24, 25, 27, .5), rgba(24, 25, 27, .12) 45%, rgba(24, 25, 27, .75) 80%, #18191b); }
+  .training > .wrap { position: relative; z-index: 1; }
+
+  .t-head { padding-top: 3rem; min-height: 23rem; }
+  .training h1 { font-size: 1.2rem; margin: 0 0 .75rem; }
+  .t-lede { font-size: clamp(2rem, 5.2vw, 3.9rem); line-height: 1.08; font-weight: 600; letter-spacing: -.025em; text-wrap: balance; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); min-height: 2.16em; }
+  .t-lede span, .t-lede em { display: block; }
+  .t-lede em { font-style: normal; color: var(--gold); }
+  .t-years { display: inline-flex; margin-top: 1.75rem; background: rgba(24, 25, 27, .72); border-radius: 999px; padding: .25rem; }
+  .t-years button { font: inherit; font-size: .95rem; font-weight: 600; color: var(--text); background: none; border: 0; border-radius: 999px; padding: .4rem 1rem; min-height: 2.5rem; cursor: pointer; }
+  .t-years button:hover { color: var(--gold); }
+  .t-years button[aria-pressed="true"] { background: var(--gold); color: #18191b; }
+
+  .t-titlerow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; }
+  .t-ridge h2, .t-ridge .t-legend { text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+  .t-legend { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+  .t-legend i, .t-panel h2 i, .t-days i { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .45rem; }
+
+  .t-chart { position: relative; }
+  .t-chart svg { display: block; width: 100%; overflow: visible; }
+  .t-chart text { fill: var(--soft); font-size: 12px; font-family: inherit; }
+  .t-chart .strong { fill: var(--text); font-weight: 600; }
+  .t-chart .grid { stroke: var(--rule); stroke-width: 1; }
+  .t-ridge .t-chart text { fill: var(--text); paint-order: stroke; stroke: rgba(24, 25, 27, .7); stroke-width: 3px; }
+  .t-ridge .grid { stroke: rgba(255, 255, 255, .16); }
+  .t-chart .rise { transform-box: fill-box; transform-origin: 50% 100%; animation: t-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes t-rise { from { transform: scaleY(0); } }
+  @media (prefers-reduced-motion: reduce) { .t-chart .rise { animation: none; } }
+
+  .t-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; margin: 2.5rem 0 3rem; }
+  .t-stats div { display: flex; flex-direction: column; }
+  .t-stats dt { order: 2; color: var(--text); font-size: .95rem; }
+  .t-stats dd { margin: 0; }
+  .t-stats dd.n { order: 1; font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+  .t-stats dd.v { order: 3; color: var(--soft); font-size: .85rem; }
+
+  .t-panel { background: var(--panel); border-radius: 12px; padding: 1.4rem 1.5rem 1.5rem; margin-bottom: 1.25rem; min-width: 0; }
+  .t-sub { color: var(--soft); font-size: .92rem; }
+  .t-panel > .t-chart, .t-scroll { margin-top: 1rem; }
+  .t-sports { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .t-sports .t-big { font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin-top: .6rem; }
+  .t-two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem; align-items: stretch; }
+  .t-two-even { grid-template-columns: 1fr 1.35fr; }
+  .t-notes h3 { margin-top: 1rem; }
+  .t-notes p { color: var(--soft); font-size: .95rem; line-height: 1.5; }
+  .training .t-by { color: var(--soft); font-size: .85rem; margin-top: 1.1rem; line-height: 1.45; }
+
+  .t-scroll { overflow-x: auto; }
+  #c-cal { min-width: 700px; }
+  .t-scale { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+  .t-scale span { margin: 0 .3rem 0 .6rem; }
+  .t-scale i { width: 12px; height: 12px; border-radius: 3px; }
+  .t-scale .q1 { background: #53390f; } .t-scale .q2 { background: #7d5210; } .t-scale .q3 { background: #a96c10; } .t-scale .q4 { background: #d38510; } .t-scale .q5 { background: #ffb84d; }
+
+  .t-table { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; margin-top: .8rem; }
+  .t-table th, .t-table td { text-align: right; padding: .6rem 0 .6rem .8rem; border-top: 1px solid var(--rule); font-weight: 400; white-space: nowrap; }
+  .t-table thead th { color: var(--soft); border-top: 0; font-size: .85rem; }
+  .t-table th:first-child { text-align: left; padding-left: 0; }
+  .t-table .best { color: var(--gold); font-weight: 700; }
+
+  .t-days { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 1.5rem; }
+  .t-days li { display: flex; }
+  .t-days i { flex: none; margin-top: .45rem; }
+  .t-days p, .t-days time { color: var(--soft); font-size: .9rem; line-height: 1.45; }
+  .t-days time { font-size: .82rem; }
+
+  .t-details summary { cursor: pointer; font-weight: 600; }
+  .t-details p { color: var(--soft); font-size: .92rem; margin-top: 1rem; max-width: 75ch; }
+
+  .t-tip { position: fixed; z-index: 60; pointer-events: none; background: #0f1011; border: 1px solid #45484d; border-radius: 8px; padding: .5rem .7rem; font-size: .85rem; line-height: 1.45; max-width: 16rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+  .t-tip b { display: block; }
+  .t-tip span { display: flex; align-items: center; gap: .45rem; color: var(--soft); }
+  .t-tip span strong { color: var(--text); }
+  .t-tip i { width: .8rem; height: 3px; border-radius: 2px; }
+
+  @media (max-width: 960px) {
+    .t-sports { grid-template-columns: 1fr 1fr; }
+    .t-two { grid-template-columns: 1fr; gap: 0; }
+    .t-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .training > .wrap { padding: 0 1.25rem; }
+    .t-sports { grid-template-columns: 1fr; gap: 0; }
+    .t-stats { grid-template-columns: 1fr 1fr; }
+    .t-days { grid-template-columns: 1fr; }
+    .t-panel { padding: 1.2rem 1.1rem; }
+    .t-years button { padding: .4rem .75rem; }
+    .t-head { min-height: 21rem; padding-top: 2rem; }
+    .t-table { font-size: .88rem; }
+  }
+</style>
