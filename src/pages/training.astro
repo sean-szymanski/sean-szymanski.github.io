@@ -43,8 +43,7 @@ const cards = ['run', 'mtb', 'road', 'climb'];
 
     <div class="wrap">
       <header class="t-head">
-        <h1>{d.meta.title}</h1>
-        <p class="t-lede"><span id="t-line1"></span> <em id="t-line2"></em></p>
+        <h1 class="t-lede"><span id="t-line1"></span> <em id="t-line2"></em></h1>
         <div class="t-years" id="t-years" role="group" aria-label="Choose a year"></div>
       </header>
 
@@ -174,8 +173,7 @@ const cards = ['run', 'mtb', 'road', 'climb'];
   .training > .wrap { position: relative; z-index: 1; }
 
   .t-head { padding-top: 3rem; min-height: 23rem; }
-  .training h1 { font-size: 1.2rem; margin: 0 0 .75rem; }
-  .t-lede { font-size: clamp(2rem, 5.2vw, 3.9rem); line-height: 1.08; font-weight: 600; letter-spacing: -.025em; text-wrap: balance; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); min-height: 2.16em; }
+  .t-lede { margin: 0; font-size: clamp(2rem, 5.2vw, 3.9rem); line-height: 1.08; font-weight: 600; letter-spacing: -.025em; text-wrap: balance; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); min-height: 2.16em; }
   .t-lede span, .t-lede em { display: block; }
   .t-lede em { font-style: normal; color: var(--gold); }
   .t-years { display: inline-flex; margin-top: 1.75rem; background: rgba(24, 25, 27, .72); border-radius: 999px; padding: .25rem; }
