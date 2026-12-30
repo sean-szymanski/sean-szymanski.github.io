@@ -5,6 +5,11 @@ const DAY = 86400000;
 const EVEREST = 29032;
 const NAMES: Record<string, string> = { road: 'Road bike', mtb: 'Mountain bike', run: 'Run', hike: 'Hike', climb: 'Climb', other: 'Ski and other' };
 const RIDGE = ['hike', 'run', 'mtb', 'road']; // bottom to top; same neighbors as the checked color order
+const VIEWS = {
+  feet: { title: 'Feet climbed each week', unit: 'ft', of: (s: S) => s.ft },
+  miles: { title: 'Miles each week', unit: 'mi', of: (s: S) => s.mi },
+  hours: { title: 'Hours moving each week', unit: 'h', of: (s: S) => s.min / 60 },
+};
 const LANES = ['run', 'mtb', 'road', 'climb', 'hike', 'other'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -115,6 +120,7 @@ export function start() {
   const years = [...new Set(data.map((s) => +s.date.slice(0, 4)))].filter((y) => inYear(y).length >= 10);
   // A new year shows up once it has 10 sessions.
   let pick: number | 'all' = years[years.length - 1];
+  let view: keyof typeof VIEWS = 'feet'; // what the top graph shows first
 
   const css = (s: string) => getComputedStyle(document.querySelector('.training')!).getPropertyValue(`--${s}`).trim();
   const color = Object.fromEntries(LANES.map((s) => [s, css(s)]));
@@ -222,30 +228,40 @@ export function start() {
     const { w, root } = canvas(box, H);
     const [a, b] = range();
     const w0 = weekOf(a), n = weekOf(Math.min(b, last)) - w0 + 1, all = weekOf(b) - w0;
-    const wk = Array.from({ length: n }, () => ({ road: 0, mtb: 0, run: 0, hike: 0 }) as Record<string, number>);
-    for (const s of l) { const i = weekOf(s.day) - w0; if (i >= 0 && RIDGE.includes(s.sport)) wk[i][s.sport] += s.ft; }
-    const total = wk.map((r) => RIDGE.reduce((t, s) => t + r[s], 0));
-    const max = Math.max(EVEREST * 1.08, ...total);
+    const feet = view === 'feet', { title, unit, of } = VIEWS[view];
+    const order = view === 'hours' ? [...RIDGE, 'climb', 'other'] : RIDGE; // climbs and skiing only count toward hours
+    const show = (v: number) => `${view === 'hours' ? v.toFixed(1) : num(v)} ${unit}`;
+    const wk = Array.from({ length: n }, () => Object.fromEntries(order.map((s) => [s, 0])) as Record<string, number>);
+    for (const s of l) { const i = weekOf(s.day) - w0; if (i >= 0 && order.includes(s.sport)) wk[i][s.sport] += of(s); }
+    const total = wk.map((r) => order.reduce((t, s) => t + r[s], 0));
+    const most = Math.max(1, ...total);
+    const max = feet ? Math.max(EVEREST * 1.08, most) : most * 1.08;
+    const step = view === 'hours' ? (most > 25 ? 10 : 5) : most > 250 ? 100 : 50, ticks = feet ? [10000, 20000] : Array.from({ length: Math.floor(max / step) }, (_, i) => (i + 1) * step);
+    $('ridge-h').textContent = title;
+    document.querySelectorAll<HTMLButtonElement>('#t-unit button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === view)));
+    document.querySelectorAll<HTMLElement>('#ridge-legend [data-hours]').forEach((e) => { e.hidden = view !== 'hours'; });
     const x = (i: number) => (i / all) * w, y = (v: number) => base - (v / max) * (base - top);
-    for (const v of [10000, 20000]) {
+    for (const v of ticks) {
       svg('line', { class: 'grid', x1: 0, x2: w, y1: y(v), y2: y(v) }, root);
     }
     const g = svg('g', { class: 'rise' }, root);
     const floor = new Array(n).fill(0);
-    for (const s of RIDGE) {
+    for (const s of order) {
       const lower = floor.map((v, i) => `${x(i)},${y(v)}`).reverse();
       wk.forEach((r, i) => { floor[i] += r[s]; });
       const upper = floor.map((v, i) => `${x(i)},${y(v)}`);
       svg('polygon', { points: [...upper, ...lower].join(' '), fill: color[s], stroke: '#18191b', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
     }
-    for (const v of [10000, 20000]) svg('text', { x: 0, y: y(v) - 5 }, root, `${num(v)} ft`);
-    svg('line', { x1: 0, x2: w, y1: y(EVEREST), y2: y(EVEREST), stroke: '#f3f1ee', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }, root);
-    svg('text', { class: 'strong', x: 0, y: y(EVEREST) - 7 }, root, `Height of Everest, ${num(EVEREST)} ft`);
+    for (const v of ticks) svg('text', { x: 0, y: y(v) - 5 }, root, `${num(v)} ${unit}`);
+    if (feet) {
+      svg('line', { x1: 0, x2: w, y1: y(EVEREST), y2: y(EVEREST), stroke: '#f3f1ee', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }, root);
+      svg('text', { class: 'strong', x: 0, y: y(EVEREST) - 7 }, root, `Height of Everest, ${num(EVEREST)} ft`);
+    }
     svg('line', { class: 'grid', x1: 0, x2: w, y1: base, y2: base }, root);
     dateAxis(root, (d) => ((d - a) / (b - a)) * w, H - 6, w);
     crosshair(box, root, n, x, top, base, (i, px, py) => {
-      tip(px, py, `Week of ${nice((w0 + i) * 7 - 3)}`, [{ value: `${num(total[i])} ft`, label: 'in total' },
-        ...[...RIDGE].reverse().filter((s) => wk[i][s]).map((s) => ({ value: `${num(wk[i][s])} ft`, label: NAMES[s], color: color[s] }))]);
+      tip(px, py, `Week of ${nice((w0 + i) * 7 - 3)}`, [{ value: show(total[i]), label: 'in total' },
+        ...[...order].reverse().filter((s) => wk[i][s]).map((s) => ({ value: show(wk[i][s]), label: NAMES[s], color: color[s] }))]);
     });
   }
 
@@ -405,6 +421,10 @@ export function start() {
     b.onclick = () => { pick = v === 'all' ? 'all' : +v; draw(); };
     return b;
   }));
+
+  document.querySelectorAll<HTMLButtonElement>('#t-unit button').forEach((b) => {
+    b.onclick = () => { view = b.value as keyof typeof VIEWS; hideTip(); drawRidge(picked()); };
+  });
 
   draw();
   let width = innerWidth, timer = 0;

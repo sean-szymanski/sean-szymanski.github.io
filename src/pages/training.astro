@@ -49,12 +49,19 @@ const cards = ['run', 'mtb', 'road', 'climb'];
 
       <section class="t-ridge" aria-labelledby="ridge-h">
         <div class="t-titlerow">
-          <h2 id="ridge-h">Feet climbed each week</h2>
-          <ul class="t-legend">
-            {['road', 'mtb', 'run', 'hike'].map((s) => <li><i style={`background:var(--${s})`}></i>{sportNames[s]}</li>)}
+          <div class="t-pick">
+            <h2 id="ridge-h">Feet climbed each week</h2>
+            <div class="t-years t-unit" id="t-unit" role="group" aria-label="Choose what the graph shows">
+              <button type="button" value="feet" aria-pressed="true">Feet climbed</button>
+              <button type="button" value="miles" aria-pressed="false">Distance</button>
+              <button type="button" value="hours" aria-pressed="false">Hours</button>
+            </div>
+          </div>
+          <ul class="t-legend" id="ridge-legend">
+            {['other', 'climb', 'road', 'mtb', 'run', 'hike'].map((s) => <li data-hours={s === 'other' || s === 'climb' ? '' : undefined} hidden={s === 'other' || s === 'climb'}><i style={`background:var(--${s})`}></i>{sportNames[s]}</li>)}
           </ul>
         </div>
-        <div class="t-chart" id="c-ridge" tabindex="0" role="img" aria-label="Weekly climbing by sport, stacked. Use the left and right arrow keys to read each week."></div>
+        <div class="t-chart" id="c-ridge" tabindex="0" role="img" aria-label="Weekly feet climbed, distance or hours by sport, stacked. Use the left and right arrow keys to read each week."></div>
       </section>
 
       <dl class="t-stats" id="t-stats"></dl>
@@ -180,7 +187,11 @@ const cards = ['run', 'mtb', 'road', 'climb'];
   .t-years button:hover { color: var(--gold); }
   .t-years button[aria-pressed="true"] { background: var(--gold); color: #18191b; }
 
-  .t-titlerow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; }
+  .t-unit { margin-top: 0; }   /* feet / distance / hours switch on the top graph */
+  .t-unit button { font-size: .85rem; padding: .25rem .8rem; min-height: 2rem; }
+  .t-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+
+  .t-titlerow { align-items: center; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; }
   .t-ridge h2, .t-ridge .t-legend { text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
   .t-legend { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; list-style: none; margin: 0; padding: 0; font-size: .9rem; }
   .t-legend i, .t-panel h2 i, .t-days i { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .45rem; }
