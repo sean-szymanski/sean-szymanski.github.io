@@ -6,9 +6,9 @@ const EVEREST = 29032;
 const NAMES: Record<string, string> = { road: 'Road bike', mtb: 'Mountain bike', run: 'Run', hike: 'Hike', climb: 'Climb', other: 'Ski and other' };
 const RIDGE = ['hike', 'run', 'mtb', 'road']; // bottom to top; same neighbors as the checked color order
 const VIEWS = {
-  feet: { title: 'Feet climbed each week', unit: 'ft', of: (s: S) => s.ft },
-  miles: { title: 'Miles each week', unit: 'mi', of: (s: S) => s.mi },
-  hours: { title: 'Hours moving each week', unit: 'h', of: (s: S) => s.min / 60 },
+  feet: { unit: 'ft', of: (s: S) => s.ft },
+  miles: { unit: 'mi', of: (s: S) => s.mi },
+  hours: { unit: 'h', of: (s: S) => s.min / 60 },
 };
 const LANES = ['run', 'mtb', 'road', 'climb', 'hike', 'other'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -228,7 +228,7 @@ export function start() {
     const { w, root } = canvas(box, H);
     const [a, b] = range();
     const w0 = weekOf(a), n = weekOf(Math.min(b, last)) - w0 + 1, all = weekOf(b) - w0;
-    const feet = view === 'feet', { title, unit, of } = VIEWS[view];
+    const feet = view === 'feet', { unit, of } = VIEWS[view];
     const order = view === 'hours' ? [...RIDGE, 'climb', 'other'] : RIDGE; // climbs and skiing only count toward hours
     const show = (v: number) => `${view === 'hours' ? v.toFixed(1) : num(v)} ${unit}`;
     const wk = Array.from({ length: n }, () => Object.fromEntries(order.map((s) => [s, 0])) as Record<string, number>);
@@ -237,7 +237,6 @@ export function start() {
     const most = Math.max(1, ...total);
     const max = feet ? Math.max(EVEREST * 1.08, most) : most * 1.08;
     const step = view === 'hours' ? (most > 25 ? 10 : 5) : most > 250 ? 100 : 50, ticks = feet ? [10000, 20000] : Array.from({ length: Math.floor(max / step) }, (_, i) => (i + 1) * step);
-    $('ridge-h').textContent = title;
     document.querySelectorAll<HTMLButtonElement>('#t-unit button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === view)));
     document.querySelectorAll<HTMLElement>('#ridge-legend [data-hours]').forEach((e) => { e.hidden = view !== 'hours'; });
     const x = (i: number) => (i / all) * w, y = (v: number) => base - (v / max) * (base - top);
